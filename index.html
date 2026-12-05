@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="si" data-theme="dark">
+<html lang="si" data-theme="dark" data-device="desktop">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04090a" id="metaThemeColor">
-<meta name="description" content="D GO AI — ඔබේ WhatsApp ගිණුම ස්මාර්ට් AI සහායකයෙක් බවට පත් කරගන්න. වෙනම App නැතුව WhatsApp තුළින්ම AI සහාය, මාධ්‍ය මෙවලම් සහ සරල විධාන.">
+<meta name="description" content="D GO AI — ඔබේ WhatsApp ගිණුම ස්මාර්ට් AI සහායකයෙක් බවට පත් කරගන්න. Mobile, Desktop සහ Smart TV සඳහා ස්වයංක්‍රීයව ගැළපෙන සම්පූර්ණ AI අත්දැකීම.">
 <meta property="og:title" content="D GO AI | ඔබේ ස්මාර්ට් WhatsApp AI සහායකයා">
 <meta property="og:description" content="ඔබ දැනටමත් භාවිතා කරන WhatsApp හරහාම AI සහාය සහ ප්‍රයෝජනවත් මෙවලම් අත්විඳින්න.">
 <meta property="og:image" content="assets/dgoai-hero-banner.png">
@@ -33,6 +33,8 @@
   --shadow:0 1.4rem 3.5rem #000a;
   --max:76rem;
   --r:1.5rem;
+  --tv-safe-x:0px;
+  --tv-safe-y:0px;
 }
 
 /* Light Mode Theme Tokens */
@@ -60,6 +62,23 @@ html{
   scroll-behavior:smooth;
   -webkit-text-size-adjust:100%;
 }
+
+/* =========================================================
+   AUTO-ADAPTIVE DEVICE MODES (MOBILE / DESKTOP / SMART TV)
+========================================================= */
+html[data-device="mobile"]{
+  font-size:clamp(14.5px,3.8vw,17px);
+}
+html[data-device="desktop"]{
+  font-size:clamp(15px,0.48vw + 11px,22px);
+}
+html[data-device="tv"]{
+  font-size:clamp(18px,1.18vw,32px);
+  --max:92rem;
+  --tv-safe-x:3.2vw;
+  --tv-safe-y:1.5vh;
+}
+
 body{
   margin:0;
   background:var(--bg);
@@ -71,7 +90,8 @@ body{
   display:flex;
   flex-direction:column;
   transition:background .35s ease,color .35s ease;
-  padding-bottom:env(safe-area-inset-bottom);
+  padding-top:var(--tv-safe-y);
+  padding-bottom:calc(var(--tv-safe-y) + env(safe-area-inset-bottom));
 }
 body.menu-open,body.modal-open{overflow:hidden}
 a{color:inherit;text-decoration:none}
@@ -81,10 +101,29 @@ button,input,select{font:inherit;color:inherit}
   outline-offset:.25rem;
   border-radius:.65rem;
 }
+
+/* Smart TV 10-Foot High-Visibility Focus & Overscan Safe Layout */
+html[data-device="tv"] :focus-visible,
 body.tv :focus-visible{
-  outline:.25rem solid var(--gold);
-  outline-offset:.35rem;
-  box-shadow:0 0 0 .55rem #48f0b038;
+  outline:.28rem solid var(--gold)!important;
+  outline-offset:.38rem!important;
+  box-shadow:0 0 0 .6rem #48f0b044,0 1rem 2.5rem #000c!important;
+  transform:scale(1.02);
+}
+html[data-device="tv"] .wrap{
+  width:min(var(--max),calc(100% - (var(--tv-safe-x) * 2) - 2rem));
+}
+html[data-device="tv"] .btn,
+html[data-device="tv"] .icon-pill,
+html[data-device="tv"] .f-btn,
+html[data-device="tv"] .preset,
+html[data-device="tv"] .cmd-chip{
+  min-height:3.1rem;
+  padding-inline:1.3rem;
+}
+html[data-device="tv"] .float-wa,
+html[data-device="tv"] .mobile-sticky-cta{
+  display:none!important;
 }
 
 /* Ambient Cyber Aurora & Neural Grid */
@@ -109,7 +148,7 @@ body:before{
   background:radial-gradient(#48f0b024,transparent 65%);pointer-events:none;z-index:-1;left:50%;top:30%;
 }
 
-/* Reduce Effects Mode (Sparkle Button Toggle) */
+/* Reduce Effects Mode */
 body.reduce-fx #bg,
 body.reduce-fx .aur,
 body.reduce-fx #glow,
@@ -160,8 +199,8 @@ body.reduce-fx *:after{
   border-bottom:1px solid var(--line);
   padding-top:env(safe-area-inset-top);
 }
-.nav{height:5.1rem;display:flex;align-items:center;justify-content:space-between;position:relative;gap:.5rem}
-.brand{display:flex;align-items:center;gap:.65rem;font-weight:900;letter-spacing:.04em;flex-shrink:0;cursor:pointer}
+.nav{height:5.1rem;display:flex;align-items:center;justify-content:space-between;position:relative;gap:.45rem}
+.brand{display:flex;align-items:center;gap:.62rem;font-weight:900;letter-spacing:.04em;flex-shrink:0;cursor:pointer}
 .brand-logo{
   width:2.85rem;height:2.85rem;border-radius:.9rem;
   background:linear-gradient(135deg,#102922,#081512);border:1px solid #48f0b044;
@@ -172,7 +211,7 @@ body.reduce-fx *:after{
 
 .links{display:flex;gap:.15rem;font-size:.78rem;align-items:center}
 .links a{
-  padding:.4rem .72rem;border-radius:999px;color:var(--muted);font-weight:700;
+  padding:.4rem .7rem;border-radius:999px;color:var(--muted);font-weight:700;
   transition:color .25s,background .25s,box-shadow .25s;white-space:nowrap;
 }
 .links a:hover{color:var(--green);background:#48f0b018}
@@ -182,17 +221,20 @@ body.reduce-fx *:after{
 }
 .links .mob-cta{display:none}
 
-/* Nav Utility Controls (Search, Theme, Lang, Sparkle, PWA) */
-.nav-tools{display:flex;align-items:center;gap:.35rem;flex-shrink:0}
+/* Nav Utility Controls (Device Auto-Indicator, Search, Theme, Lang, Sparkle, PWA) */
+.nav-tools{display:flex;align-items:center;gap:.32rem;flex-shrink:0}
 .icon-pill{
-  height:2.4rem;min-width:2.4rem;padding:0 .62rem;border-radius:999px;
+  height:2.4rem;min-width:2.4rem;padding:0 .6rem;border-radius:999px;
   border:1px solid var(--line);background:#ffffff0a;
-  display:inline-flex;align-items:center;justify-content:center;gap:.3rem;
-  font-size:.78rem;font-weight:800;cursor:pointer;transition:.22s;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:.28rem;
+  font-size:.76rem;font-weight:800;cursor:pointer;transition:.22s;white-space:nowrap;
 }
 html[data-theme="light"] .icon-pill{background:#0b9e670d}
 .icon-pill:hover,.icon-pill:focus-visible{border-color:var(--green);background:#48f0b020;transform:translateY(-1px)}
 .icon-pill.active-fx{border-color:var(--gold);background:#ebd08226;color:var(--gold)}
+.device-pill{
+  border-color:#48f0b044;color:var(--green);background:#48f0b012;
+}
 .kbd-hint{
   font-size:.64rem;padding:.08rem .36rem;border-radius:.35rem;
   border:1px solid var(--line);opacity:.8;font-family:monospace;
@@ -413,6 +455,20 @@ h2{font-size:clamp(1.65rem,3.3vw,2.75rem);line-height:1.46;margin:.4rem 0;font-w
 }
 .bento-card:hover{transform:translateY(-5px);border-color:var(--green)}
 
+/* Device Compatibility Showcase Strip */
+.dev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.4rem}
+.dev-card{
+  padding:1.5rem;border-radius:1.4rem;border:1px solid var(--line);
+  background:var(--card-grad);box-shadow:var(--shadow);transition:.3s;
+}
+.dev-card.current-dev{border-color:var(--green);box-shadow:0 0 2rem #48f0b022}
+.dev-badge{
+  display:inline-block;font-size:.7rem;font-weight:900;padding:.2rem .65rem;
+  border-radius:999px;background:#48f0b018;color:var(--green);margin-bottom:.6rem;
+}
+.dev-card h3{margin:0 0 .35rem;font-size:1.04rem}
+.dev-card p{margin:0;font-size:.84rem;color:var(--muted)}
+
 /* Auto-Rotating Testimonials Carousel (Home Page) */
 .testi-box{
   max-width:52rem;margin:auto;padding:2.2rem;border-radius:1.8rem;
@@ -462,9 +518,7 @@ h2{font-size:clamp(1.65rem,3.3vw,2.75rem);line-height:1.46;margin:.4rem 0;font-w
 .portal p{margin:0;font-size:.82rem;color:var(--muted)}
 
 /* Features Page Search & Filter */
-.feat-toolbar{
-  max-width:48rem;margin:0 auto 1.6rem;display:grid;gap:.85rem;
-}
+.feat-toolbar{max-width:48rem;margin:0 auto 1.6rem;display:grid;gap:.85rem}
 .search-input-wrap{position:relative;display:flex;align-items:center}
 .search-input-wrap input{
   width:100%;padding:.85rem 2.8rem .85rem 1.25rem;border-radius:999px;
@@ -712,7 +766,7 @@ details p{color:var(--muted);font-size:.88rem;margin:.65rem 0 0;animation:pop .3
 .field.invalid .err-msg{display:block}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
-/* Modals (Ctrl+K Global Search & PWA Install Modal) */
+/* Modals */
 .modal-backdrop{
   position:fixed;inset:0;z-index:180;background:#020706cc;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -764,7 +818,6 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
 .float-wa:before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #20d879;animation:ring 2.2s infinite}
 .float-wa svg{width:1.8rem;height:1.8rem}
 
-/* Top Progress Ring Button */
 .top-ring-btn{
   position:fixed;right:1.5rem;bottom:calc(5.8rem + env(safe-area-inset-bottom));
   width:3.1rem;height:3.1rem;border-radius:50%;border:none;
@@ -827,8 +880,8 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
 @keyframes scanMove{0%,100%{top:8%;opacity:.2}50%{top:88%;opacity:.75}}
 @keyframes shimmerLoad{to{background-position:-200% 0}}
 
-/* Responsive Breakpoints */
-@media(max-width:1060px){
+/* Responsive Breakpoints (Auto-sync with data-device) */
+@media(max-width:1080px){
   .links{
     display:none;position:absolute;top:5rem;left:-1.1rem;right:-1.1rem;
     padding:1.1rem;background:var(--bg-elev);flex-direction:column;align-items:stretch;gap:.4rem;
@@ -845,7 +898,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   .hero{grid-template-columns:1fr;padding:2.2rem 0 2.8rem;gap:2.2rem}
   .hero-art{max-width:38rem;margin:auto;width:100%}
   .bento-card,.bento-card.featured{grid-column:span 6}
-  .portal-grid,.grid,.use-grid{grid-template-columns:repeat(2,1fr)}
+  .portal-grid,.grid,.use-grid,.dev-grid{grid-template-columns:repeat(2,1fr)}
   .split,.calc,.cmp-wrap,.contact-grid{grid-template-columns:1fr}
   .c1{left:.5rem;top:8%}
   .c2{right:.5rem;bottom:8%}
@@ -861,7 +914,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
 @media(max-width:600px){
   .wrap{width:calc(100% - 1.6rem)}
   section{padding:3.2rem 0}
-  .bento-card,.bento-card.featured,.portal-grid,.grid,.use-grid,.price-wrap{grid-template-columns:1fr;grid-column:span 1}
+  .bento-card,.bento-card.featured,.portal-grid,.grid,.use-grid,.price-wrap,.dev-grid{grid-template-columns:1fr;grid-column:span 1}
   .bento{grid-template-columns:1fr}
   .cmd-row{grid-template-columns:1fr;gap:.55rem}
   .cmd-code{width:fit-content}
@@ -874,20 +927,15 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   .float-wa{width:3.3rem;height:3.3rem;right:1rem}
   .top-ring-btn{right:1.15rem;width:2.9rem;height:2.9rem}
   .chip{font-size:.7rem;padding:.38rem .72rem}
-  .icon-pill{height:2.2rem;min-width:2.2rem;padding:0 .5rem;font-size:.74rem}
+  .icon-pill{height:2.15rem;min-width:2.15rem;padding:0 .45rem;font-size:.72rem}
 }
 
-@media(min-width:1600px){
-  :root{--max:94rem}
-  .wrap{width:min(var(--max),calc(100% - 6vw))}
-  .hero{gap:5rem}
-}
 @media(hover:none){
   .card:hover,.bento-card:hover,.portal:hover{transform:none}
   .holo-frame{transform:none!important}
 }
 
-/* Print Stylesheet (Ctrl+P on Pricing Page & Site) */
+/* Print Stylesheet (Ctrl+P) */
 @media print{
   #bg,.aur,#glow,.topline,.hdr,.float-wa,.top-ring-btn,.mobile-sticky-cta,.page-nav-footer,.marq-wrap,.modal-backdrop,#pre,.no-print{
     display:none!important;
@@ -897,7 +945,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   .page-view.active{display:block!important}
   .sub-hero{background:none!important;border-bottom:2px solid #000;padding:1rem 0!important}
   .shine{background:none!important;color:#000!important;-webkit-text-fill-color:#000!important}
-  .price,.calc,.card,.cmp,.use-card{
+  .price,.calc,.card,.cmp,.use-card,.dev-card{
     background:#fff!important;color:#000!important;border:1px solid #999!important;box-shadow:none!important;
     break-inside:avoid;
   }
@@ -945,8 +993,9 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
         <a class="btn mob-cta" href="#contact" data-page="contact" data-i18n="cta_contact">දැන්ම අමතන්න</a>
       </div>
 
-      <!-- Interactive Utility Controls -->
+      <!-- Interactive Utility Controls + Auto Device Detector Pill -->
       <div class="nav-tools">
+        <button type="button" class="icon-pill device-pill" id="deviceBtn" aria-label="Device Mode (Auto: Mobile / Desktop / TV)" title="Auto Device Layout Mode">💻</button>
         <button type="button" class="icon-pill" id="searchBtn" aria-label="සොයන්න (Ctrl+K)" title="Search (Ctrl+K)">🔍 <span class="kbd-hint">Ctrl+K</span></button>
         <button type="button" class="icon-pill" id="themeBtn" aria-label="තේමාව වෙනස් කරන්න" title="Theme Toggle">🌙</button>
         <button type="button" class="icon-pill" id="langBtn" aria-label="භාෂාව වෙනස් කරන්න" title="Switch Language">EN</button>
@@ -1048,6 +1097,31 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
             <p style="color:var(--muted);font-size:.86rem" data-i18n="b5_d">නව AI විශේෂාංග සහ මෙවලම් නිරන්තරයෙන්ම එකතු වේ.</p>
           </div>
         </div>
+
+        <!-- Auto-Adaptive Mobile / Desktop / TV Compatibility Showcase -->
+        <div style="margin-top:3rem">
+          <div class="head reveal" style="margin-bottom:1.4rem">
+            <div class="kicker" data-i18n="dev_k">MULTI-DEVICE AUTO ADAPT</div>
+            <h2><span data-i18n="dev_h2_a">Mobile, Desktop සහ TV</span> <span class="shine" data-i18n="dev_h2_b">තුනටම ස්වයංක්‍රීයව ගැළපේ</span></h2>
+          </div>
+          <div class="dev-grid">
+            <div class="dev-card reveal" id="cardDevMobile">
+              <span class="dev-badge">📱 MOBILE & TABLET</span>
+              <h3 data-i18n="dm_t">ජංගම දුරකථන සඳහා</h3>
+              <p data-i18n="dm_d">Touch-friendly බොත්තම්, Bottom Sticky තීරුව සහ සුමට Mobile මෙනුව සමඟ ඕනෑම තැනක සිට පහසුවෙන් භාවිතා කරන්න.</p>
+            </div>
+            <div class="dev-card reveal d1" id="cardDevDesktop">
+              <span class="dev-badge">💻 DESKTOP & LAPTOP</span>
+              <h3 data-i18n="dd_t">පරිගණක තිර සඳහා</h3>
+              <p data-i18n="dd_d">3D Holographic Banner, Ctrl+K ඉක්මන් සෙවුම සහ පුළුල් Bento පිරිසැලසුම සමඟ උපරිම අත්දැකීමක්.</p>
+            </div>
+            <div class="dev-card reveal d2" id="cardDevTv">
+              <span class="dev-badge">📺 SMART TV (4K / HD)</span>
+              <h3 data-i18n="dt_t">Smart TV තිර සඳහා</h3>
+              <p data-i18n="dt_d">TV Remote එකේ Arrow keys වලින් පහසුවෙන් ගමන් කළ හැකි විශාල අකුරු, Overscan ආරක්ෂිත දාර සහ පැහැදිලි Focus Ring.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1128,13 +1202,12 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
 
     <section>
       <div class="wrap">
-        <!-- 🔍 Live Command & Feature Search Box -->
         <div class="feat-toolbar">
           <div class="search-input-wrap">
             <input type="search" id="cmdSearchInput" placeholder="🔍 විශේෂාංග හෝ විධාන සොයන්න... (.ai, .menu, media, help)" aria-label="Command Search">
             <button type="button" class="clear-search" id="clearCmdSearch" aria-label="Clear">✕</button>
           </div>
-          <div class="search-meta" id="cmdSearchCount">සියලුම විශේෂාංග 6 සහ විධාන 4 පෙන්වයි</div>
+          <div class="search-meta" id="cmdSearchCount">විශේෂාංග 6 සහ විධාන 4 පෙන්වයි</div>
         </div>
 
         <div class="filter-bar" role="group" aria-label="විශේෂාංග වර්ගීකරණය">
@@ -1596,7 +1669,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
 <footer>
   <div class="wrap foot">
     <span>© <span id="year"></span> D GO AI. <span data-i18n="rights">සියලුම හිමිකම් ඇවිරිණි.</span></span>
-    <span>POWERED BY D GO AI ENGINE</span>
+    <span id="footDeviceInfo">AUTO-ADAPTIVE: MOBILE • DESKTOP • TV</span>
   </div>
 </footer>
 
@@ -1685,7 +1758,72 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   });
 
   /* =========================================================
-     2. SAFE PRELOADER DISMISSAL
+     📱💻📺 2. AUTO-ADAPTIVE DEVICE DETECTION (MOBILE / DESKTOP / TV)
+  ========================================================== */
+  var deviceBtn = $('#deviceBtn');
+  var footDeviceInfo = $('#footDeviceInfo');
+  var manualDevice = null;
+
+  function detectBestDevice(){
+    if(manualDevice) return manualDevice;
+    var ua = navigator.userAgent || '';
+    var isTvUa = /SmartTV|SMART-TV|Tizen|Web0S|WebOS|BRAVIA|Android TV|AppleTV|FireTV|CrKey|AFT|Viera|NetCast|Xbox|PlayStation|Roku|HbbTV/i.test(ua);
+    var w = window.innerWidth || screen.width || 1024;
+    var coarse = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
+    var noHover = window.matchMedia && window.matchMedia('(hover:none)').matches;
+
+    if(isTvUa || (w >= 1650 && (coarse || noHover))){
+      return 'tv';
+    }
+    if(w <= 920 || (coarse && w <= 1024)){
+      return 'mobile';
+    }
+    return 'desktop';
+  }
+
+  function applyDeviceProfile(mode){
+    document.documentElement.setAttribute('data-device', mode);
+    document.body.classList.toggle('tv', mode === 'tv');
+
+    var icon = mode === 'tv' ? '📺' : (mode === 'mobile' ? '📱' : '💻');
+    var label = mode === 'tv' ? 'TV' : (mode === 'mobile' ? 'Mobile' : 'Desktop');
+    if(deviceBtn){
+      deviceBtn.textContent = icon;
+      deviceBtn.title = 'Active Mode: ' + label + ' (Click to switch preview)';
+    }
+    if(footDeviceInfo){
+      footDeviceInfo.textContent = 'ACTIVE MODE: ' + label.toUpperCase() + ' • MOBILE • DESKTOP • TV';
+    }
+
+    var cMob = $('#cardDevMobile'), cDesk = $('#cardDevDesktop'), cTv = $('#cardDevTv');
+    if(cMob) cMob.classList.toggle('current-dev', mode === 'mobile');
+    if(cDesk) cDesk.classList.toggle('current-dev', mode === 'desktop');
+    if(cTv) cTv.classList.toggle('current-dev', mode === 'tv');
+  }
+
+  applyDeviceProfile(detectBestDevice());
+  window.addEventListener('resize', function(){
+    if(!manualDevice) applyDeviceProfile(detectBestDevice());
+  }, {passive: true});
+
+  if(deviceBtn){
+    deviceBtn.addEventListener('click', function(){
+      var order = ['mobile', 'desktop', 'tv'];
+      var cur = document.documentElement.getAttribute('data-device') || 'desktop';
+      var next = order[(order.indexOf(cur) + 1) % order.length];
+      manualDevice = next;
+      applyDeviceProfile(next);
+      var names = {
+        mobile: '📱 Mobile Layout Mode සක්‍රීය කළා',
+        desktop: '💻 Desktop Layout Mode සක්‍රීය කළා',
+        tv: '📺 Smart TV (10-Foot UI) Mode සක්‍රීය කළා'
+      };
+      showToast(names[next]);
+    });
+  }
+
+  /* =========================================================
+     3. SAFE PRELOADER DISMISSAL
   ========================================================== */
   function hidePreloader(){
     var pre = $('#pre');
@@ -1700,7 +1838,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   setTimeout(hidePreloader, 1500);
 
   /* =========================================================
-     🌓 3. THEME TOGGLE (DARK / LIGHT)
+     🌓 4. THEME TOGGLE (DARK / LIGHT)
   ========================================================== */
   var themeBtn = $('#themeBtn');
   var metaTheme = $('#metaThemeColor');
@@ -1723,7 +1861,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   }
 
   /* =========================================================
-     🎭 4. REDUCE EFFECTS TOGGLE (SPARKLE ✨ BUTTON)
+     🎭 5. REDUCE EFFECTS TOGGLE (SPARKLE ✨ BUTTON)
   ========================================================== */
   var fxBtn = $('#fxBtn');
   var reduceFx = false;
@@ -1744,7 +1882,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   }
 
   /* =========================================================
-     📲 5. PWA MANIFEST, SERVICE WORKER & INSTALL PROMPT
+     📲 6. PWA MANIFEST, SERVICE WORKER & INSTALL PROMPT
   ========================================================== */
   var deferredPrompt = null;
   var pwaBtn = $('#pwaBtn');
@@ -1810,7 +1948,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   });
 
   /* =========================================================
-     🌐 6. FULL BILINGUAL ENGINE (SINHALA <-> ENGLISH)
+     🌐 7. FULL BILINGUAL ENGINE (SINHALA <-> ENGLISH)
   ========================================================== */
   var i18n = {
     si: {
@@ -1833,6 +1971,10 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
       b3_t:'මාධ්‍ය මෙවලම්', b3_d:'සහාය දක්වන මාධ්‍ය ගොනු WhatsApp තුළින්ම හසුරුවන්න.',
       b4_t:'Phone එකට බරක් නැත', b4_d:'අමතර App Install කිරීමට අවශ්‍ය නොවන නිසා Storage ඉතිරි වේ.',
       b5_t:'නිරන්තර Updates', b5_d:'නව AI විශේෂාංග සහ මෙවලම් නිරන්තරයෙන්ම එකතු වේ.',
+      dev_k:'MULTI-DEVICE AUTO ADAPT', dev_h2_a:'Mobile, Desktop සහ TV', dev_h2_b:'තුනටම ස්වයංක්‍රීයව ගැළපේ',
+      dm_t:'ජංගම දුරකථන සඳහා', dm_d:'Touch-friendly බොත්තම්, Bottom Sticky තීරුව සහ සුමට Mobile මෙනුව සමඟ ඕනෑම තැනක සිට පහසුවෙන් භාවිතා කරන්න.',
+      dd_t:'පරිගණක තිර සඳහා', dd_d:'3D Holographic Banner, Ctrl+K ඉක්මන් සෙවුම සහ පුළුල් Bento පිරිසැලසුම සමඟ උපරිම අත්දැකීමක්.',
+      dt_t:'Smart TV තිර සඳහා', dt_d:'TV Remote එකේ Arrow keys වලින් පහසුවෙන් ගමන් කළ හැකි විශාල අකුරු, Overscan ආරක්ෂිත දාර සහ පැහැදිලි Focus Ring.',
       testi_kicker:'පරිශීලක අදහස්', testi_h2_a:'භාවිතා කරන අය', testi_h2_b:'කියන දේ.',
       portal_kicker:'වෙබ් අඩවියේ පිටු', portal_h2_a:'වැඩිදුර විස්තර', portal_h2_b:'තෝරා බලන්න.',
       p2_t:'විශේෂාංග සහ විධාන', p2_d:'Bot එකේ සියලුම පහසුකම් සහ Commands ලැයිස්තුව බලන්න.',
@@ -1927,6 +2069,10 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
       b3_t:'Media Tools', b3_d:'Handle supported audio, video, and media tools right inside WhatsApp.',
       b4_t:'Zero Storage Drain', b4_d:'No extra apps to download, keeping your phone fast and clean.',
       b5_t:'Continuous Updates', b5_d:'New AI features and useful commands are added regularly.',
+      dev_k:'MULTI-DEVICE AUTO ADAPT', dev_h2_a:'Mobile, Desktop & TV', dev_h2_b:'Auto-Adapted Seamlessly',
+      dm_t:'For Mobile & Tablets', dm_d:'Touch-friendly controls, bottom sticky bar, and smooth drawer menu anywhere you go.',
+      dd_t:'For Desktop & Laptops', dd_d:'3D holographic banner, Ctrl+K quick search, and spacious Bento grid layout.',
+      dt_t:'For Smart TVs (4K / HD)', dt_d:'10-foot UI typography, overscan-safe margins, and remote D-Pad spatial focus rings.',
       testi_kicker:'USER REVIEWS', testi_h2_a:'What Our Users', testi_h2_b:'Say About Us.',
       portal_kicker:'EXPLORE PAGES', portal_h2_a:'Discover More', portal_h2_b:'Sections.',
       p2_t:'Features & Commands', p2_d:'Explore all capabilities and the full command directory.',
@@ -2032,7 +2178,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   }
 
   /* =========================================================
-     7. MULTI-PAGE ROUTER + DYNAMIC TITLE + REVEAL TRIGGER
+     8. MULTI-PAGE ROUTER + REVEAL TRIGGER
   ========================================================== */
   var validPages = ['home','features','demo','pricing','faq','contact'];
   var curtain = $('#curtain');
@@ -2121,7 +2267,6 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
     triggerPageReveals();
   }
 
-  /* Mobile Nav Drawer */
   if(menu && nav){
     menu.addEventListener('click', function(e){
       e.stopPropagation();
@@ -2136,7 +2281,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   }
 
   /* =========================================================
-     8. BULLETPROOF MOBILE + DESKTOP IMAGE AUTO-RETRY
+     9. BULLETPROOF MOBILE + DESKTOP + TV IMAGE AUTO-RETRY
   ========================================================== */
   (function setupSmartImages(){
     var heroImg = $('#heroImg');
@@ -2163,7 +2308,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   })();
 
   /* =========================================================
-     🔢 9. ANIMATED HERO STATS COUNTER (0 -> 24/7, 0 -> 2,000, 0 -> 500)
+     🔢 10. ANIMATED HERO STATS COUNTER
   ========================================================== */
   var countersStarted = false;
   function animateCounters(){
@@ -2198,7 +2343,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   }
 
   /* =========================================================
-     ⭕ 10. TOP SCROLL RING (FILLS AT 450PX+) & 📱 MOBILE STICKY CTA
+     ⭕ 11. TOP SCROLL RING (450PX+) & 📱 MOBILE STICKY CTA
   ========================================================== */
   var tl = $('#topline');
   var topBtn = $('#topBtn');
@@ -2217,7 +2362,6 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
       var showTop = sc >= 450;
       topBtn.classList.toggle('show', showTop);
       if(topRingFg){
-        /* Ring fills visibly from 450px onward up to 100% */
         var ringRatio = docHeight > 450 ? Math.min(Math.max((sc - 200) / (docHeight - 200), 0.25), 1) : pct;
         topRingFg.style.strokeDashoffset = circumference * (1 - ringRatio);
       }
@@ -2236,7 +2380,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   }
 
   /* =========================================================
-     ⭐ 11. TESTIMONIALS CAROUSEL (AUTO-ROTATES EVERY 5.5s)
+     ⭐ 12. TESTIMONIALS CAROUSEL (AUTO-ROTATES EVERY 5.5s)
   ========================================================== */
   var testimonialsData = [
     {
@@ -2334,13 +2478,13 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   });
 
   /* =========================================================
-     12. YEAR, MARQUEE, TYPING EFFECT & TILT
+     13. YEAR, MARQUEE, TYPING EFFECT & DESKTOP TILT
   ========================================================== */
   var yearEl = $('#year');
   if(yearEl) yearEl.textContent = new Date().getFullYear();
 
   var mw1 = ['24/7 AI බුද්ධිමත් සහාය','සරල විධාන (Commands)','මාධ්‍ය මෙවලම්','ප්‍රයෝජනවත් මෙවලම්','WhatsApp සේවාව','ඉක්මන් Setup','නිරන්තර අලුත් කිරීම්'];
-  var mw2 = ['වෙනම App අවශ්‍ය නැත','සිංහල සහ ඉංග්‍රීසි සහාය','වේගවත් ප්‍රතිචාර','සාධාරණ මාසික ගාස්තුව','Mobile & Desktop හරහා','පූර්ණ තාක්ෂණික සහාය'];
+  var mw2 = ['Mobile, Desktop & TV සඳහා','වෙනම App අවශ්‍ය නැත','සිංහල සහ ඉංග්‍රීසි සහාය','වේගවත් ප්‍රතිචාර','සාධාරණ මාසික ගාස්තුව','පූර්ණ තාක්ෂණික සහාය'];
   var mt1 = $('#mt1'), mt2 = $('#mt2');
   if(mt1) mt1.innerHTML = mw1.concat(mw1).map(function(t){ return '<span>' + t + '</span>'; }).join('');
   if(mt2) mt2.innerHTML = mw2.concat(mw2).map(function(t){ return '<span>' + t + '</span>'; }).join('');
@@ -2394,7 +2538,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   if(tilt && !rm && window.matchMedia && window.matchMedia('(hover:hover)').matches){
     var artWrap = tilt.parentElement;
     artWrap.addEventListener('pointermove', function(e){
-      if(reduceFx) return;
+      if(reduceFx || document.documentElement.getAttribute('data-device') !== 'desktop') return;
       var r = artWrap.getBoundingClientRect();
       var x = (e.clientX - r.left) / r.width;
       var y = (e.clientY - r.top) / r.height;
@@ -2411,7 +2555,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   });
 
   /* =========================================================
-     🔍 13. FEATURES PAGE COMMAND SEARCH + CATEGORY FILTER + 1-CLICK COPY
+     🔍 14. FEATURES PAGE COMMAND SEARCH + FILTER + 1-CLICK COPY
   ========================================================== */
   var activeCat = 'all';
   var cmdSearchInput = $('#cmdSearchInput');
@@ -2445,9 +2589,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
     }
   }
 
-  if(cmdSearchInput){
-    cmdSearchInput.addEventListener('input', filterFeaturesAndCommands);
-  }
+  if(cmdSearchInput) cmdSearchInput.addEventListener('input', filterFeaturesAndCommands);
   if(clearCmdSearch){
     clearCmdSearch.addEventListener('click', function(){
       cmdSearchInput.value = '';
@@ -2476,7 +2618,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   });
 
   /* =========================================================
-     14. INTERACTIVE WHATSAPP SIMULATOR (PAGE 3)
+     15. INTERACTIVE WHATSAPP SIMULATOR (PAGE 3)
   ========================================================== */
   var scriptMsgs = [
     ['u', 'ආයුබෝවන්! D GO AI එකෙන් මොනවද කරන්න පුළුවන්?'],
@@ -2585,7 +2727,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   runAutoChat();
 
   /* =========================================================
-     🖨️ 15. PRICING CALCULATOR & PRINT (CTRL+P)
+     🖨️ 16. PRICING CALCULATOR & PRINT (CTRL+P)
   ========================================================== */
   var range = $('#months'), mv = $('#mv'), subMonthly = $('#subMonthly'), totalEl = $('#total'), dailyCost = $('#dailyCost'), waPlanBtn = $('#waPlanBtn');
   var presets = $$('.preset');
@@ -2624,7 +2766,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   if(printPriceBtn) printPriceBtn.addEventListener('click', function(){ window.print(); });
 
   /* =========================================================
-     16. FAQ SEARCH FILTER (PAGE 5)
+     17. FAQ SEARCH FILTER (PAGE 5)
   ========================================================== */
   var faqSearch = $('#faqSearch');
   if(faqSearch){
@@ -2637,7 +2779,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   }
 
   /* =========================================================
-     ✅ 17. CONTACT FORM VALIDATION + 📤 WEB SHARE + COPY NUMBER
+     ✅ 18. CONTACT FORM VALIDATION + 📤 WEB SHARE + COPY NUMBER
   ========================================================== */
   var copyBtn = $('#copyNumber');
   if(copyBtn){
@@ -2720,7 +2862,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   }
 
   /* =========================================================
-     ⌨️ 18. GLOBAL SEARCH MODAL (CTRL+K / ⌘+K)
+     ⌨️ 19. GLOBAL SEARCH MODAL (CTRL+K / ⌘+K)
   ========================================================== */
   var searchModal = $('#searchModal');
   var searchBtn = $('#searchBtn');
@@ -2814,7 +2956,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
   }
 
   /* =========================================================
-     19. KEYBOARD SHORTCUTS (CTRL+K, ESC, 1-6 PAGE KEYS, TV D-PAD)
+     📺 20. KEYBOARD & SMART TV D-PAD SPATIAL NAVIGATION
   ========================================================== */
   document.addEventListener('keydown', function(e){
     if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
@@ -2831,13 +2973,16 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
     }
     if(e.target && e.target.matches('input,select,textarea')) return;
 
-    /* Number keys 1-6 switch pages quickly */
     if(!e.ctrlKey && !e.metaKey && !e.altKey && /^[1-6]$/.test(e.key)){
       navigateTo(validPages[parseInt(e.key, 10) - 1], true);
       return;
     }
 
     if(!/^Arrow/.test(e.key)) return;
+    /* Auto-switch to Smart TV D-Pad mode when arrow keys are used on large screens */
+    if(!manualDevice && window.innerWidth >= 1200){
+      applyDeviceProfile('tv');
+    }
     var focusables = $$('a[href],button,summary,input,select').filter(function(el){
       return el.offsetParent !== null && !el.closest('.links:not(.open)') && getComputedStyle(el).visibility !== 'hidden';
     });
@@ -2862,7 +3007,6 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
     document.body.classList.add('tv');
   });
 
-  /* Online / Offline Live Status */
   window.addEventListener('online', function(){
     var ns = $('#netStatus');
     if(ns) ns.textContent = '● සබැඳිව (Online)';
@@ -2873,9 +3017,7 @@ footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--mute
     showToast('⚠️ අන්තර්ජාල සම්බන්ධතාවය විසන්ධි වී ඇත', true);
   });
 
-  /* =========================================================
-     20. NEURAL NETWORK CANVAS BACKGROUND
-  ========================================================== */
+  /* Neural Network Canvas Background */
   try{
     var cv = $('#bg'), gl = $('#glow');
     if(cv && cv.getContext){
