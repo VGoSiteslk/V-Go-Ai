@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="si">
+<html lang="si" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#04090a">
+<meta name="theme-color" content="#04090a" id="metaThemeColor">
 <meta name="description" content="D GO AI — ඔබේ WhatsApp ගිණුම ස්මාර්ට් AI සහායකයෙක් බවට පත් කරගන්න. වෙනම App නැතුව WhatsApp තුළින්ම AI සහාය, මාධ්‍ය මෙවලම් සහ සරල විධාන.">
 <meta property="og:title" content="D GO AI | ඔබේ ස්මාර්ට් WhatsApp AI සහායකයා">
 <meta property="og:description" content="ඔබ දැනටමත් භාවිතා කරන WhatsApp හරහාම AI සහාය සහ ප්‍රයෝජනවත් මෙවලම් අත්විඳින්න.">
@@ -19,17 +19,41 @@
   --bg:#04090a;
   --bg-elev:#091513;
   --card:#0c1c19;
+  --card-grad:linear-gradient(155deg,#0f221ee6,#091312f0);
+  --hdr-bg:#04090ae0;
   --text:#f4fff9;
   --muted:#a4bdb2;
-  --line:#98ffd622;
+  --line:#98ffd624;
   --line-hi:#48f0b066;
   --green:#48f0b0;
   --mint:#a8ffd2;
   --cyan:#38d9f5;
   --gold:#ebd082;
+  --btn-ink:#032016;
+  --shadow:0 1.4rem 3.5rem #000a;
   --max:76rem;
   --r:1.5rem;
 }
+
+/* Light Mode Theme Tokens */
+html[data-theme="light"]{
+  --bg:#f2fbf7;
+  --bg-elev:#e4f5ed;
+  --card:#ffffff;
+  --card-grad:linear-gradient(155deg,#ffffff,#eef9f3);
+  --hdr-bg:#f2fbf7eb;
+  --text:#072219;
+  --muted:#3e6355;
+  --line:#0c6e4c24;
+  --line-hi:#0d9e6877;
+  --green:#0b9e67;
+  --mint:#067a4f;
+  --cyan:#0284c7;
+  --gold:#b5810d;
+  --btn-ink:#ffffff;
+  --shadow:0 1rem 2.8rem #083b2918;
+}
+
 *{box-sizing:border-box}
 html{
   font-size:clamp(15px,0.48vw + 11px,30px);
@@ -46,9 +70,10 @@ body{
   min-height:100vh;
   display:flex;
   flex-direction:column;
+  transition:background .35s ease,color .35s ease;
   padding-bottom:env(safe-area-inset-bottom);
 }
-body.menu-open{overflow:hidden}
+body.menu-open,body.modal-open{overflow:hidden}
 a{color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{
@@ -63,16 +88,18 @@ body.tv :focus-visible{
 }
 
 /* Ambient Cyber Aurora & Neural Grid */
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-4;pointer-events:none}
-.aur{position:fixed;z-index:-3;border-radius:50%;filter:blur(7.5rem);pointer-events:none;opacity:.24;will-change:transform}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-4;pointer-events:none;transition:opacity .4s}
+html[data-theme="light"] #bg{opacity:.42}
+.aur{position:fixed;z-index:-3;border-radius:50%;filter:blur(7.5rem);pointer-events:none;opacity:.24;will-change:transform;transition:opacity .4s}
+html[data-theme="light"] .aur{opacity:.14}
 .a1{width:36rem;height:36rem;background:radial-gradient(circle,#22d48f,#0c6e4c);top:-10rem;right:-8rem;animation:orb1 18s ease-in-out infinite}
 .a2{width:32rem;height:32rem;background:radial-gradient(circle,#1c90b0,#0b3d54);top:42%;left:-11rem;animation:orb2 23s ease-in-out infinite}
 .a3{width:26rem;height:26rem;background:radial-gradient(circle,#ebd082,#7a5d17);bottom:-10rem;right:10%;opacity:.13;animation:orb1 27s ease-in-out infinite reverse}
 body:before{
   content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;z-index:-2;
   background-image:
-    linear-gradient(#56ffbe12 1px,transparent 1px),
-    linear-gradient(90deg,#56ffbe12 1px,transparent 1px);
+    linear-gradient(#56ffbe16 1px,transparent 1px),
+    linear-gradient(90deg,#56ffbe16 1px,transparent 1px);
   background-size:3.2rem 3.2rem;
   mask-image:radial-gradient(ellipse at 50% 25%,#000 35%,transparent 85%);
   -webkit-mask-image:radial-gradient(ellipse at 50% 25%,#000 35%,transparent 85%);
@@ -80,6 +107,19 @@ body:before{
 #glow{
   position:fixed;width:28rem;height:28rem;margin:-14rem 0 0 -14rem;border-radius:50%;
   background:radial-gradient(#48f0b024,transparent 65%);pointer-events:none;z-index:-1;left:50%;top:30%;
+}
+
+/* Reduce Effects Mode (Sparkle Button Toggle) */
+body.reduce-fx #bg,
+body.reduce-fx .aur,
+body.reduce-fx #glow,
+body.reduce-fx .scanline,
+body.reduce-fx .hero-art:before{display:none!important}
+body.reduce-fx *,
+body.reduce-fx *:before,
+body.reduce-fx *:after{
+  animation:none!important;
+  transition-duration:.12s!important;
 }
 
 /* Preloader with Pure CSS Auto-Dismiss Safety */
@@ -103,11 +143,11 @@ body:before{
 .pre-box b{display:block;font-weight:900;letter-spacing:.22em;font-size:1.1rem}
 .pre-box small{display:block;font-size:.66rem;letter-spacing:.1em;color:var(--muted);margin-top:.25rem}
 
-/* Page Transition Flash Curtain */
+/* Page Transition Curtain */
 .page-curtain{
   position:fixed;inset:0;z-index:150;pointer-events:none;opacity:0;
   background:radial-gradient(circle at 50% 30%,#48f0b022,#04090af2 75%);
-  transition:opacity .24s ease;
+  transition:opacity .22s ease;
 }
 .page-curtain.active{opacity:1}
 
@@ -115,38 +155,54 @@ body:before{
 .wrap{width:min(var(--max),calc(100% - 2.2rem));margin:auto}
 .hdr{
   position:sticky;top:0;z-index:60;
-  background:#04090ad9;
+  background:var(--hdr-bg);
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   border-bottom:1px solid var(--line);
   padding-top:env(safe-area-inset-top);
 }
-.nav{height:5.1rem;display:flex;align-items:center;justify-content:space-between;position:relative;gap:.6rem}
-.brand{display:flex;align-items:center;gap:.72rem;font-weight:900;letter-spacing:.04em;flex-shrink:0;cursor:pointer}
+.nav{height:5.1rem;display:flex;align-items:center;justify-content:space-between;position:relative;gap:.5rem}
+.brand{display:flex;align-items:center;gap:.65rem;font-weight:900;letter-spacing:.04em;flex-shrink:0;cursor:pointer}
 .brand-logo{
-  width:2.95rem;height:2.95rem;border-radius:.95rem;
+  width:2.85rem;height:2.85rem;border-radius:.9rem;
   background:linear-gradient(135deg,#102922,#081512);border:1px solid #48f0b044;
   display:grid;place-items:center;overflow:hidden;box-shadow:0 0 1.2rem #48f0b033;
 }
 .brand-logo img{width:100%;height:100%;object-fit:contain;display:block}
-.brand small{display:block;color:var(--muted);font-size:.52rem;letter-spacing:.13em;margin-top:-.25rem}
+.brand small{display:block;color:var(--muted);font-size:.5rem;letter-spacing:.12em;margin-top:-.25rem}
 
-.links{display:flex;gap:.2rem;font-size:.8rem;align-items:center}
+.links{display:flex;gap:.15rem;font-size:.78rem;align-items:center}
 .links a{
-  padding:.42rem .82rem;border-radius:999px;color:#c9dcd2;font-weight:700;
+  padding:.4rem .72rem;border-radius:999px;color:var(--muted);font-weight:700;
   transition:color .25s,background .25s,box-shadow .25s;white-space:nowrap;
 }
-.links a:hover{color:var(--green);background:#48f0b014}
+.links a:hover{color:var(--green);background:#48f0b018}
 .links a.on{
-  color:#032016;background:linear-gradient(110deg,var(--green),var(--mint));
+  color:var(--btn-ink);background:linear-gradient(110deg,var(--green),var(--mint));
   font-weight:900;box-shadow:0 0 1.2rem #48f0b044;
 }
 .links .mob-cta{display:none}
+
+/* Nav Utility Controls (Search, Theme, Lang, Sparkle, PWA) */
+.nav-tools{display:flex;align-items:center;gap:.35rem;flex-shrink:0}
+.icon-pill{
+  height:2.4rem;min-width:2.4rem;padding:0 .62rem;border-radius:999px;
+  border:1px solid var(--line);background:#ffffff0a;
+  display:inline-flex;align-items:center;justify-content:center;gap:.3rem;
+  font-size:.78rem;font-weight:800;cursor:pointer;transition:.22s;white-space:nowrap;
+}
+html[data-theme="light"] .icon-pill{background:#0b9e670d}
+.icon-pill:hover,.icon-pill:focus-visible{border-color:var(--green);background:#48f0b020;transform:translateY(-1px)}
+.icon-pill.active-fx{border-color:var(--gold);background:#ebd08226;color:var(--gold)}
+.kbd-hint{
+  font-size:.64rem;padding:.08rem .36rem;border-radius:.35rem;
+  border:1px solid var(--line);opacity:.8;font-family:monospace;
+}
 
 /* Buttons */
 .btn{
   border:1px solid transparent;border-radius:999px;padding:.76rem 1.4rem;
   background:linear-gradient(115deg,var(--green),var(--mint) 55%,var(--green));
-  background-size:200% 100%;color:#032016;
+  background-size:200% 100%;color:var(--btn-ink);
   font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
   cursor:pointer;transition:transform .25s,box-shadow .3s,background-position .4s,border-color .25s;
   box-shadow:0 .5rem 1.8rem #48f0b030;position:relative;overflow:hidden;font-size:.9rem;
@@ -165,13 +221,14 @@ body:before{
   background:#ffffff0a;border-color:var(--line);color:var(--text);box-shadow:none;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
+html[data-theme="light"] .btn.alt{background:#ffffffcc}
 .btn.alt:after{display:none}
-.btn.alt:hover,.btn.alt:focus-visible{border-color:#48f0b088;background:#48f0b016}
-.btn.sm{padding:.52rem 1.05rem;font-size:.8rem;min-height:2.4rem}
+.btn.alt:hover,.btn.alt:focus-visible{border-color:var(--green);background:#48f0b016}
+.btn.sm{padding:.5rem 1rem;font-size:.78rem;min-height:2.35rem}
 
 .menu{
   display:none;background:#ffffff0e;border:1px solid var(--line);border-radius:.85rem;
-  padding:.5rem .85rem;cursor:pointer;font-size:1.15rem;min-width:2.85rem;min-height:2.85rem;
+  padding:.45rem .8rem;cursor:pointer;font-size:1.1rem;min-width:2.6rem;min-height:2.6rem;
   align-items:center;justify-content:center;transition:.25s;
 }
 .menu:hover{border-color:var(--green)}
@@ -180,17 +237,23 @@ body:before{
 main{flex:1}
 .page-view{
   display:none;
-  animation:pageEnter .55s cubic-bezier(.2,.8,.2,1) both;
+  animation:pageEnter .5s cubic-bezier(.2,.8,.2,1) both;
 }
 .page-view.active{display:block}
 @keyframes pageEnter{
-  from{opacity:0;transform:translateY(1.2rem) scale(.99)}
+  from{opacity:0;transform:translateY(1rem)}
   to{opacity:1;transform:none}
 }
 
+/* Scroll Reveal Animations */
+.reveal{opacity:0;transform:translateY(1.4rem);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+.d1{transition-delay:.08s}
+.d2{transition-delay:.16s}
+
 /* Sub-Page Header Banner */
 .sub-hero{
-  padding:3.2rem 0 2.4rem;
+  padding:3rem 0 2.3rem;
   border-bottom:1px solid var(--line);
   background:radial-gradient(ellipse at 50% 0%,#48f0b01a,transparent 68%);
   text-align:center;
@@ -208,12 +271,13 @@ main{flex:1}
 /* Page Bottom Switcher Bar */
 .page-nav-footer{
   margin-top:4rem;padding:2rem;border-radius:1.65rem;
-  border:1px solid #48f0b044;
-  background:linear-gradient(120deg,#0f2620,#0a1513);
+  border:1px solid var(--line-hi);
+  background:var(--card-grad);
+  box-shadow:var(--shadow);
   display:flex;align-items:center;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;
 }
 .page-nav-footer small{display:block;color:var(--gold);font-weight:800;font-size:.75rem}
-.page-nav-footer b{font-size:1.2rem}
+.page-nav-footer b{font-size:1.18rem}
 .pn-btns{display:flex;gap:.7rem;flex-wrap:wrap}
 
 /* Hero Section (Home Page) */
@@ -230,7 +294,7 @@ main{flex:1}
 .dot{width:.52rem;height:.52rem;background:var(--green);border-radius:50%;box-shadow:0 0 0 .3rem #48f0b024;animation:pulse 1.8s infinite}
 h1{font-size:clamp(2.15rem,4.4vw,4.2rem);line-height:1.36;letter-spacing:-.02em;margin:1.1rem 0 .55rem;font-weight:900}
 .shine{
-  background:linear-gradient(100deg,#fff 4%,var(--green) 36%,var(--gold) 68%,var(--cyan) 88%,#fff);
+  background:linear-gradient(100deg,var(--text) 4%,var(--green) 36%,var(--gold) 68%,var(--cyan) 88%,var(--text));
   background-size:240% 100%;background-clip:text;-webkit-background-clip:text;
   color:transparent;animation:flow 6s linear infinite;
 }
@@ -242,7 +306,7 @@ h1{font-size:clamp(2.15rem,4.4vw,4.2rem);line-height:1.36;letter-spacing:-.02em;
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1.9rem;max-width:34rem}
 .stat{
   padding:.85rem .95rem;border:1px solid var(--line);border-radius:1.15rem;
-  background:linear-gradient(160deg,#ffffff0a,#ffffff04);position:relative;overflow:hidden;
+  background:var(--card-grad);position:relative;overflow:hidden;box-shadow:var(--shadow);
 }
 .stat:after{
   content:"";position:absolute;top:0;left:0;right:0;height:2px;
@@ -261,7 +325,7 @@ h1{font-size:clamp(2.15rem,4.4vw,4.2rem);line-height:1.36;letter-spacing:-.02em;
 .holo-frame{
   position:relative;z-index:1;border-radius:1.65rem;padding:2px;
   background:linear-gradient(135deg,#48f0b088,#ffffff18 45%,#ebd08288);
-  box-shadow:0 1.8rem 5rem #000c,0 0 3rem #48f0b022;
+  box-shadow:var(--shadow),0 0 3rem #48f0b022;
   animation:float 6s ease-in-out infinite;
   transition:transform .18s ease-out;
 }
@@ -306,7 +370,7 @@ h1{font-size:clamp(2.15rem,4.4vw,4.2rem);line-height:1.36;letter-spacing:-.02em;
 
 .chip{
   position:absolute;z-index:5;padding:.48rem .9rem;border-radius:.9rem;
-  background:#071612eb;border:1px solid #48f0b066;font-size:.76rem;font-weight:800;
+  background:#071612eb;color:#f4fff9;border:1px solid #48f0b066;font-size:.76rem;font-weight:800;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   box-shadow:0 .7rem 2rem #000a;display:flex;align-items:center;gap:.4rem;
 }
@@ -320,8 +384,8 @@ h1{font-size:clamp(2.15rem,4.4vw,4.2rem);line-height:1.36;letter-spacing:-.02em;
   mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
 }
-.mt{display:flex;gap:2.4rem;width:max-content;animation:marqL 32s linear infinite;color:#9cc2b1;font-weight:700;font-size:.86rem;white-space:nowrap}
-.mt.rev{animation:marqR 36s linear infinite;color:var(--gold);opacity:.85;font-size:.8rem}
+.mt{display:flex;gap:2.4rem;width:max-content;animation:marqL 32s linear infinite;color:var(--muted);font-weight:700;font-size:.86rem;white-space:nowrap}
+.mt.rev{animation:marqR 36s linear infinite;color:var(--gold);opacity:.9;font-size:.8rem}
 .mt span:before{content:"✦";color:var(--green);margin-right:.8rem}
 .mt.rev span:before{content:"⚡";color:var(--gold)}
 
@@ -331,71 +395,113 @@ section{padding:4.4rem 0;position:relative}
 .kicker{
   display:inline-block;color:var(--gold);font-size:.76rem;font-weight:900;
   letter-spacing:.08em;padding:.24rem .8rem;border-radius:999px;
-  background:#ebd08214;border:1px solid #ebd08233;margin-bottom:.4rem;
+  background:#ebd08218;border:1px solid #ebd08244;margin-bottom:.4rem;
 }
 h2{font-size:clamp(1.65rem,3.3vw,2.75rem);line-height:1.46;margin:.4rem 0;font-weight:900}
 .head p,.sub{color:var(--muted);font-size:.94rem;margin:0}
 
 /* Bento Grid (Home Highlights) */
-.bento{
-  display:grid;grid-template-columns:repeat(12,1fr);gap:1.05rem;
-}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:1.05rem}
 .bento-card{
   grid-column:span 4;padding:1.75rem;border:1px solid var(--line);border-radius:var(--r);
-  background:linear-gradient(155deg,#0f221ee0,#091312eb);
+  background:var(--card-grad);box-shadow:var(--shadow);
   transition:transform .35s,border-color .35s,box-shadow .35s;position:relative;overflow:hidden;
 }
-.bento-card.wide{grid-column:span 6}
 .bento-card.featured{
   grid-column:span 8;
-  background:radial-gradient(circle at 90% 10%,#48f0b024,transparent 55%),linear-gradient(145deg,#112923,#091412);
-  border-color:#48f0b055;
+  border-color:var(--line-hi);
 }
-.bento-card:hover{transform:translateY(-5px);border-color:#48f0b088;box-shadow:0 1.2rem 3rem #0009}
+.bento-card:hover{transform:translateY(-5px);border-color:var(--green)}
 
-/* Page Portal Cards (Explore Pages) */
+/* Auto-Rotating Testimonials Carousel (Home Page) */
+.testi-box{
+  max-width:52rem;margin:auto;padding:2.2rem;border-radius:1.8rem;
+  border:1px solid var(--line-hi);background:var(--card-grad);box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.testi-progress{
+  position:absolute;top:0;left:0;height:3px;width:0;
+  background:linear-gradient(90deg,var(--green),var(--gold));
+}
+.testi-slide{display:none;animation:pop .4s ease}
+.testi-slide.active{display:block}
+.testi-stars{color:var(--gold);font-size:1.1rem;letter-spacing:.15rem;margin-bottom:.6rem}
+.testi-quote{font-size:1.05rem;font-weight:600;margin:0 0 1.2rem;line-height:1.85}
+.testi-author{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem}
+.testi-user{display:flex;align-items:center;gap:.75rem}
+.testi-avatar{
+  width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--green),var(--gold));color:#032016;font-weight:900;
+}
+.testi-user b{display:block;font-size:.94rem}
+.testi-user span{font-size:.76rem;color:var(--muted)}
+.testi-controls{display:flex;align-items:center;gap:.5rem}
+.t-dot{
+  width:.6rem;height:.6rem;border-radius:999px;border:none;background:var(--line-hi);
+  cursor:pointer;padding:0;transition:.25s;
+}
+.t-dot.active{width:1.6rem;background:var(--green)}
+
+/* Page Portal Cards */
 .portal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
 .portal{
   padding:1.55rem;border-radius:1.4rem;border:1px solid var(--line);
-  background:linear-gradient(160deg,#0e201c,#081210);
+  background:var(--card-grad);box-shadow:var(--shadow);
   display:flex;flex-direction:column;justify-content:space-between;gap:1rem;
   transition:.3s;cursor:pointer;
 }
-.portal:hover{border-color:var(--green);transform:translateY(-5px);box-shadow:0 1rem 2.5rem #000a}
+.portal:hover{border-color:var(--green);transform:translateY(-5px)}
 .portal-top{display:flex;align-items:center;justify-content:space-between}
 .portal-num{font-size:.72rem;font-weight:900;color:var(--gold);letter-spacing:.1em}
 .portal-arrow{
   width:2.1rem;height:2.1rem;border-radius:50%;border:1px solid var(--line);
   display:grid;place-items:center;color:var(--green);transition:.25s;
 }
-.portal:hover .portal-arrow{background:var(--green);color:#032016;transform:translateX(3px)}
+.portal:hover .portal-arrow{background:var(--green);color:var(--btn-ink);transform:translateX(3px)}
 .portal h3{margin:.5rem 0 .25rem;font-size:1.05rem}
 .portal p{margin:0;font-size:.82rem;color:var(--muted)}
 
-/* Filter Bar & Feature Grid */
+/* Features Page Search & Filter */
+.feat-toolbar{
+  max-width:48rem;margin:0 auto 1.6rem;display:grid;gap:.85rem;
+}
+.search-input-wrap{position:relative;display:flex;align-items:center}
+.search-input-wrap input{
+  width:100%;padding:.85rem 2.8rem .85rem 1.25rem;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);color:var(--text);font-size:.92rem;
+  box-shadow:var(--shadow);
+}
+.search-input-wrap input:focus{outline:none;border-color:var(--green)}
+.clear-search{
+  position:absolute;right:.7rem;background:none;border:none;color:var(--muted);
+  cursor:pointer;font-size:1rem;padding:.3rem .5rem;display:none;
+}
+.clear-search.show{display:block}
+.search-meta{text-align:center;font-size:.78rem;color:var(--muted)}
+
 .filter-bar{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem}
 .f-btn{
   padding:.55rem 1.15rem;border-radius:999px;border:1px solid var(--line);
-  background:#ffffff08;font-size:.84rem;font-weight:800;cursor:pointer;transition:.25s;
+  background:var(--card);font-size:.84rem;font-weight:800;cursor:pointer;transition:.25s;
 }
-.f-btn:hover{border-color:#48f0b066}
-.f-btn.active{background:var(--green);color:#032016;border-color:var(--green)}
+.f-btn:hover{border-color:var(--green)}
+.f-btn.active{background:var(--green);color:var(--btn-ink);border-color:var(--green)}
 
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.05rem}
 .card{
   padding:1.75rem;border:1px solid var(--line);border-radius:var(--r);
-  background:linear-gradient(155deg,#0f221ee0,#091312eb);
+  background:var(--card-grad);box-shadow:var(--shadow);
   transition:transform .35s,border-color .35s,box-shadow .35s;
   position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;
 }
-.card.hidden-item{display:none}
+.card.hidden-item,.cmd-row.hidden-item{display:none!important}
 .card:before{
   content:"";position:absolute;inset:0;
   background:radial-gradient(18rem circle at var(--x,50%) var(--y,50%),#48f0b028,transparent 70%);
   opacity:0;transition:.3s;pointer-events:none;
 }
 .card:hover:before{opacity:1}
-.card:hover{transform:translateY(-5px);border-color:#48f0b088;box-shadow:0 1.2rem 3rem #0009}
+.card:hover{transform:translateY(-5px);border-color:var(--green)}
 .ico{
   width:3.1rem;height:3.1rem;border-radius:1rem;display:grid;place-items:center;
   background:linear-gradient(135deg,#48f0b024,#38d9f514);border:1px solid #48f0b033;
@@ -404,66 +510,63 @@ h2{font-size:clamp(1.65rem,3.3vw,2.75rem);line-height:1.46;margin:.4rem 0;font-w
 .card h3{margin:0 0 .4rem;font-size:1.06rem}
 .card p{margin:0;color:var(--muted);font-size:.87rem}
 .cmd-badge{
-  display:inline-block;margin-top:.9rem;padding:.24rem .7rem;border-radius:.6rem;
-  background:#48f0b014;border:1px solid #48f0b038;color:var(--green);
-  font-size:.74rem;font-weight:800;width:fit-content;
+  display:inline-flex;align-items:center;gap:.35rem;margin-top:.9rem;padding:.24rem .7rem;border-radius:.6rem;
+  background:#48f0b018;border:1px solid #48f0b044;color:var(--green);
+  font-size:.74rem;font-weight:800;width:fit-content;cursor:pointer;
 }
 
 /* Command Directory Table */
 .cmd-table-wrap{
   border:1px solid var(--line);border-radius:1.5rem;overflow:hidden;
-  background:linear-gradient(160deg,#0c1c19,#081210);
+  background:var(--card-grad);box-shadow:var(--shadow);
 }
 .cmd-row{
   display:grid;grid-template-columns:10rem 1fr auto;gap:1rem;align-items:center;
   padding:1.1rem 1.4rem;border-bottom:1px solid var(--line);transition:.2s;
 }
 .cmd-row:last-child{border-bottom:none}
-.cmd-row:hover{background:#48f0b00a}
+.cmd-row:hover{background:#48f0b00e}
 .cmd-code{
-  font-weight:900;color:var(--green);background:#48f0b016;border:1px solid #48f0b044;
-  padding:.3rem .75rem;border-radius:.65rem;text-align:center;font-size:.86rem;
+  font-weight:900;color:var(--green);background:#48f0b018;border:1px solid #48f0b044;
+  padding:.3rem .75rem;border-radius:.65rem;text-align:center;font-size:.86rem;cursor:pointer;
 }
 .cmd-desc b{display:block;font-size:.94rem}
 .cmd-desc span{font-size:.82rem;color:var(--muted)}
 
 /* Comparison Cards */
 .cmp-wrap{max-width:58rem;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:1.15rem}
-.cmp{padding:1.85rem;border-radius:1.6rem;border:1px solid var(--line);background:#ffffff05}
-.cmp.pro{
-  border-color:#48f0b077;background:linear-gradient(150deg,#102821,#0a1614);
-  box-shadow:0 0 3rem #48f0b016;
-}
+.cmp{padding:1.85rem;border-radius:1.6rem;border:1px solid var(--line);background:var(--card-grad)}
+.cmp.pro{border-color:var(--line-hi);box-shadow:var(--shadow)}
 .cmp h3{margin:0 0 1rem;font-size:1.08rem}
 .cmp ul{margin:0;padding:0;list-style:none;display:grid;gap:.7rem;font-size:.88rem}
 .cmp li{display:flex;align-items:flex-start;gap:.6rem;color:var(--muted)}
 .cmp.pro li{color:var(--text)}
-.cmp .bad{color:#ff7b7b;font-weight:900}
+.cmp .bad{color:#ef4444;font-weight:900}
 .cmp .good{color:var(--green);font-weight:900}
 
 /* Live Demo Simulator & Interactive Input */
 .split{display:grid;grid-template-columns:.95fr 1.05fr;gap:2.8rem;align-items:start}
 .phone{
   max-width:26rem;margin:auto;border:1px solid #48f0b055;border-radius:2.1rem;
-  background:#06100e;overflow:hidden;box-shadow:0 2rem 5rem #000c,0 0 4rem #48f0b01e;
+  background:#06100e;color:#f4fff9;overflow:hidden;box-shadow:0 2rem 5rem #000a,0 0 4rem #48f0b01e;
 }
 .ph{
   display:flex;align-items:center;justify-content:space-between;gap:.65rem;
   padding:.9rem 1.05rem;background:linear-gradient(90deg,#0e241e,#0b1c18);
-  border-bottom:1px solid var(--line);font-size:.86rem;font-weight:800;
+  border-bottom:1px solid #98ffd622;font-size:.86rem;font-weight:800;
 }
 .ph-left{display:flex;align-items:center;gap:.65rem}
 .ph i{
   width:2.25rem;height:2.25rem;border-radius:50%;
-  background:linear-gradient(135deg,var(--green),var(--gold));
+  background:linear-gradient(135deg,#48f0b0,#ebd082);
   display:grid;place-items:center;font-style:normal;color:#032016;font-size:.76rem;font-weight:900;
 }
-.ph small{display:block;font-weight:600;color:var(--green);font-size:.66rem;margin-top:-.32rem}
+.ph small{display:block;font-weight:600;color:#48f0b0;font-size:.66rem;margin-top:-.32rem}
 .replay-btn{
-  background:#ffffff0e;border:1px solid var(--line);border-radius:999px;
-  padding:.28rem .7rem;font-size:.68rem;color:var(--mint);cursor:pointer;transition:.2s;
+  background:#ffffff0e;border:1px solid #98ffd622;border-radius:999px;
+  padding:.28rem .7rem;font-size:.68rem;color:#a8ffd2;cursor:pointer;transition:.2s;
 }
-.replay-btn:hover{border-color:var(--green);background:#48f0b01e}
+.replay-btn:hover{border-color:#48f0b0;background:#48f0b01e}
 .msgs{
   height:22rem;padding:1rem;display:flex;flex-direction:column;gap:.65rem;
   overflow-y:auto;scroll-behavior:smooth;
@@ -471,32 +574,32 @@ h2{font-size:clamp(1.65rem,3.3vw,2.75rem);line-height:1.46;margin:.4rem 0;font-w
 }
 .msgs::-webkit-scrollbar{width:0}
 .m{max-width:86%;padding:.62rem .92rem;border-radius:1.05rem;font-size:.84rem;line-height:1.65;animation:pop .35s ease both;word-wrap:break-word;white-space:pre-line}
-.m.u{align-self:flex-end;background:linear-gradient(135deg,#1f8f61,#176e4a);border-bottom-right-radius:.25rem}
-.m.b{align-self:flex-start;background:#132923;border:1px solid #48f0b033;border-bottom-left-radius:.25rem}
-.dots span{display:inline-block;width:.4rem;height:.4rem;margin:0 .13rem;border-radius:50%;background:var(--green);animation:dots 1s infinite}
+.m.u{align-self:flex-end;background:linear-gradient(135deg,#1f8f61,#176e4a);border-bottom-right-radius:.25rem;color:#fff}
+.m.b{align-self:flex-start;background:#132923;border:1px solid #48f0b033;border-bottom-left-radius:.25rem;color:#f4fff9}
+.dots span{display:inline-block;width:.4rem;height:.4rem;margin:0 .13rem;border-radius:50%;background:#48f0b0;animation:dots 1s infinite}
 .dots span:nth-child(2){animation-delay:.15s}
 .dots span:nth-child(3){animation-delay:.3s}
 
 .cmd-bar{
-  padding:.6rem .75rem;background:#091714;border-top:1px solid var(--line);
+  padding:.6rem .75rem;background:#091714;border-top:1px solid #98ffd622;
   display:flex;gap:.38rem;flex-wrap:wrap;justify-content:center;
 }
 .cmd-chip{
   padding:.3rem .68rem;border-radius:999px;border:1px solid #48f0b044;
-  background:#48f0b012;color:var(--mint);font-size:.71rem;font-weight:800;cursor:pointer;transition:.2s;
+  background:#48f0b012;color:#a8ffd2;font-size:.71rem;font-weight:800;cursor:pointer;transition:.2s;
 }
-.cmd-chip:hover{background:var(--green);color:#032016}
+.cmd-chip:hover{background:#48f0b0;color:#032016}
 .sim-input-row{
-  display:flex;gap:.45rem;padding:.65rem .75rem;background:#071310;border-top:1px solid var(--line);
+  display:flex;gap:.45rem;padding:.65rem .75rem;background:#071310;border-top:1px solid #98ffd622;
 }
 .sim-input-row input{
-  flex:1;background:#ffffff09;border:1px solid var(--line);border-radius:999px;
-  padding:.48rem .9rem;font-size:.8rem;color:var(--text);min-width:0;
+  flex:1;background:#ffffff09;border:1px solid #98ffd622;border-radius:999px;
+  padding:.48rem .9rem;font-size:.8rem;color:#f4fff9;min-width:0;
 }
-.sim-input-row input:focus{outline:none;border-color:var(--green)}
+.sim-input-row input:focus{outline:none;border-color:#48f0b0}
 .sim-send{
   width:2.3rem;height:2.3rem;border-radius:50%;border:none;
-  background:var(--green);color:#032016;font-weight:900;cursor:pointer;flex-shrink:0;
+  background:#48f0b0;color:#032016;font-weight:900;cursor:pointer;flex-shrink:0;
 }
 
 /* Steps & Use Cases */
@@ -504,11 +607,11 @@ h2{font-size:clamp(1.65rem,3.3vw,2.75rem);line-height:1.46;margin:.4rem 0;font-w
 .steps:before{content:"";position:absolute;left:1.95rem;top:2rem;bottom:2rem;width:2px;background:linear-gradient(var(--green),var(--gold),transparent)}
 .step{
   display:flex;gap:.95rem;padding:1.1rem;border:1px solid var(--line);border-radius:1.15rem;
-  background:linear-gradient(145deg,#0c1a17f0,#081210f5);position:relative;
+  background:var(--card-grad);position:relative;
 }
 .num{
   width:2rem;height:2rem;flex:none;border-radius:50%;
-  background:linear-gradient(135deg,var(--green),var(--mint));color:#032016;
+  background:linear-gradient(135deg,var(--green),var(--mint));color:var(--btn-ink);
   font-weight:900;display:grid;place-items:center;font-size:.82rem;
 }
 .step b{display:block;font-size:.95rem;margin-bottom:.15rem}
@@ -517,7 +620,7 @@ h2{font-size:clamp(1.65rem,3.3vw,2.75rem);line-height:1.46;margin:.4rem 0;font-w
 .use-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.05rem;margin-top:3rem}
 .use-card{
   padding:1.8rem;border:1px solid var(--line);border-radius:var(--r);
-  background:linear-gradient(160deg,#0f231e,#081210);
+  background:var(--card-grad);box-shadow:var(--shadow);
 }
 .use-tag{
   display:inline-block;font-size:.7rem;font-weight:800;color:var(--green);
@@ -531,10 +634,10 @@ h2{font-size:clamp(1.65rem,3.3vw,2.75rem);line-height:1.46;margin:.4rem 0;font-w
 .price-wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem;max-width:56rem;margin:auto}
 .price{
   padding:2.1rem;border:1px solid var(--line);border-radius:1.75rem;
-  background:linear-gradient(145deg,#11221d,#0b1413);position:relative;overflow:hidden;
+  background:var(--card-grad);box-shadow:var(--shadow);position:relative;overflow:hidden;
   display:flex;flex-direction:column;justify-content:space-between;
 }
-.price.primary{border-color:#48f0b088;box-shadow:0 0 3.5rem #48f0b01c}
+.price.primary{border-color:var(--line-hi)}
 .price.primary:before{
   content:"වැඩියෙන්ම තෝරාගනී";position:absolute;top:1.15rem;right:-3.1rem;
   transform:rotate(35deg);background:var(--gold);color:#241a00;
@@ -547,8 +650,8 @@ h2{font-size:clamp(1.65rem,3.3vw,2.75rem);line-height:1.46;margin:.4rem 0;font-w
 .price-list li:before{content:"✦";color:var(--green);margin-right:.55rem}
 
 .calc{
-  max-width:56rem;margin:1.5rem auto 0;padding:1.9rem;border:1px solid #48f0b044;
-  border-radius:1.75rem;background:linear-gradient(145deg,#0d1d19,#091211);
+  max-width:56rem;margin:1.5rem auto 0;padding:1.9rem;border:1px solid var(--line-hi);
+  border-radius:1.75rem;background:var(--card-grad);box-shadow:var(--shadow);
   display:grid;grid-template-columns:1.15fr .85fr;gap:1.6rem;align-items:center;
 }
 .calc h3{margin:0 0 .25rem;font-size:1.08rem}
@@ -562,80 +665,150 @@ h2{font-size:clamp(1.65rem,3.3vw,2.75rem);line-height:1.46;margin:.4rem 0;font-w
 input[type=range]{width:100%;accent-color:var(--green);height:2.1rem;cursor:pointer}
 .tot{
   text-align:center;padding:1.35rem;border-radius:1.4rem;
-  background:#48f0b014;border:1px solid #48f0b044;display:flex;flex-direction:column;gap:.4rem;
+  background:#48f0b014;border:1px solid var(--line-hi);display:flex;flex-direction:column;gap:.45rem;
 }
 .tot b{display:block;font-size:2.05rem;color:var(--green);line-height:1.25}
 .tot .daily-badge{
   display:inline-block;margin:auto;padding:.2rem .75rem;border-radius:999px;
-  background:#ebd08222;color:var(--gold);font-size:.74rem;font-weight:800;
+  background:#ebd08226;color:var(--gold);font-size:.74rem;font-weight:800;
 }
 .tot span{font-size:.76rem;color:var(--muted)}
-.tot .btn{margin-top:.45rem;font-size:.85rem}
 
 /* FAQ Search & Accordion */
-.faq-search{
-  max-width:54rem;margin:0 auto 1.3rem;position:relative;
-}
+.faq-search{max-width:54rem;margin:0 auto 1.3rem}
 .faq-search input{
   width:100%;padding:.85rem 1.2rem;border-radius:999px;
-  border:1px solid var(--line);background:#ffffff08;color:var(--text);font-size:.9rem;
+  border:1px solid var(--line);background:var(--card);color:var(--text);font-size:.9rem;
 }
-.faq-search input:focus{outline:none;border-color:var(--green);background:#48f0b00c}
+.faq-search input:focus{outline:none;border-color:var(--green)}
 .faq{max-width:54rem;margin:auto;display:grid;gap:.75rem}
-details{border:1px solid var(--line);background:#ffffff06;border-radius:1.05rem;padding:1.05rem 1.3rem;transition:border-color .3s,background .3s}
-details[open]{border-color:#48f0b066;background:#48f0b00b}
+details{border:1px solid var(--line);background:var(--card-grad);border-radius:1.05rem;padding:1.05rem 1.3rem;transition:border-color .3s}
+details[open]{border-color:var(--line-hi)}
 summary{cursor:pointer;font-weight:800;font-size:.94rem;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:.8rem}
 summary::-webkit-details-marker{display:none}
 summary:after{content:"+";color:var(--green);font-size:1.35rem;line-height:1;transition:transform .3s;flex-shrink:0}
 details[open] summary:after{transform:rotate(45deg)}
 details p{color:var(--muted);font-size:.88rem;margin:.65rem 0 0;animation:pop .35s ease}
 
-/* Contact Page Grid & Inquiry Form */
+/* Contact Page Grid & Validation Form */
 .contact-grid{
   display:grid;grid-template-columns:1fr 1.1fr;gap:1.5rem;max-width:60rem;margin:auto;
 }
 .contact-box,.form-box{
   padding:2rem;border:1px solid var(--line);border-radius:1.75rem;
-  background:linear-gradient(155deg,#0f221e,#091312);
+  background:var(--card-grad);box-shadow:var(--shadow);
 }
 .contact-number{color:var(--gold);font-weight:900;margin:.8rem 0;letter-spacing:.06em;font-size:1.25rem}
 .field{display:grid;gap:.35rem;margin-bottom:1rem}
 .field label{font-size:.82rem;font-weight:800;color:var(--mint)}
 .field input,.field select{
   width:100%;padding:.75rem 1rem;border-radius:.95rem;
-  border:1px solid var(--line);background:#06100e;color:var(--text);font-size:.88rem;
+  border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:.88rem;
+  transition:border-color .25s,box-shadow .25s;
 }
 .field input:focus,.field select:focus{outline:none;border-color:var(--green)}
+.field.invalid input{border-color:#ef4444;box-shadow:0 0 0 3px #ef444426;animation:shake .35s ease}
+.err-msg{font-size:.75rem;color:#ef4444;font-weight:700;display:none}
+.field.invalid .err-msg{display:block}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* Modals (Ctrl+K Global Search & PWA Install Modal) */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:180;background:#020706cc;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  display:none;place-items:center;padding:1rem;
+}
+.modal-backdrop.open{display:grid;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-card{
+  width:min(36rem,100%);border-radius:1.6rem;border:1px solid var(--line-hi);
+  background:var(--bg-elev);color:var(--text);box-shadow:0 2rem 5rem #000d;
+  overflow:hidden;
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+  padding:.95rem 1.2rem;border-bottom:1px solid var(--line);
+}
+.modal-head input{
+  flex:1;background:transparent;border:none;color:var(--text);font-size:.96rem;outline:none;
+}
+.modal-close{
+  background:#ffffff10;border:1px solid var(--line);border-radius:.6rem;
+  padding:.25rem .6rem;cursor:pointer;font-size:.82rem;font-weight:800;
+}
+.search-results{max-height:22rem;overflow-y:auto;padding:.6rem}
+.sr-item{
+  padding:.75rem 1rem;border-radius:1rem;display:flex;align-items:center;justify-content:space-between;
+  gap:.8rem;cursor:pointer;transition:.18s;
+}
+.sr-item:hover,.sr-item.selected{background:#48f0b020}
+.sr-item b{display:block;font-size:.9rem}
+.sr-item small{color:var(--muted);font-size:.76rem}
+.sr-tag{
+  font-size:.68rem;font-weight:800;padding:.2rem .6rem;border-radius:999px;
+  background:#48f0b01a;color:var(--green);flex-shrink:0;
+}
 
 /* Footer */
-footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.76rem;margin-top:auto}
+footer{padding:1.8rem 0 6.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.76rem;margin-top:auto}
 .foot{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;align-items:center}
 
-/* Floating Controls */
+/* Floating WhatsApp & Circular Progress Ring Back-to-Top */
 .float-wa{
-  position:fixed;right:1.3rem;bottom:calc(1.3rem + env(safe-area-inset-bottom));
-  width:3.75rem;height:3.75rem;border-radius:50%;display:grid;place-items:center;
+  position:fixed;right:1.25rem;bottom:calc(1.3rem + env(safe-area-inset-bottom));
+  width:3.65rem;height:3.65rem;border-radius:50%;display:grid;place-items:center;
   background:linear-gradient(135deg,#25e380,#18b863);color:#032016;
-  box-shadow:0 .6rem 2.2rem #20d87980;z-index:45;transition:transform .25s;
+  box-shadow:0 .6rem 2.2rem #20d87980;z-index:45;transition:transform .25s,bottom .3s;
 }
 .float-wa:hover{transform:scale(1.07)}
 .float-wa:before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #20d879;animation:ring 2.2s infinite}
-.float-wa svg{width:1.85rem;height:1.85rem}
-.top-btn{
-  position:fixed;right:1.65rem;bottom:calc(6.1rem + env(safe-area-inset-bottom));
-  width:2.85rem;height:2.85rem;border-radius:50%;border:1px solid var(--line);
-  background:#0b1a16ee;color:var(--green);cursor:pointer;z-index:45;
-  opacity:0;pointer-events:none;transition:.3s;font-size:1.1rem;font-weight:900;
+.float-wa svg{width:1.8rem;height:1.8rem}
+
+/* Top Progress Ring Button */
+.top-ring-btn{
+  position:fixed;right:1.5rem;bottom:calc(5.8rem + env(safe-area-inset-bottom));
+  width:3.1rem;height:3.1rem;border-radius:50%;border:none;
+  background:var(--bg-elev);color:var(--green);cursor:pointer;z-index:45;
+  display:grid;place-items:center;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transform:translateY(.6rem);transition:.3s;padding:0;
 }
-.top-btn.show{opacity:1;pointer-events:auto}
+.top-ring-btn.show{opacity:1;pointer-events:auto;transform:none}
+.top-ring-btn svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.top-ring-btn circle{fill:none;stroke-width:3}
+.top-ring-btn .ring-bg{stroke:var(--line)}
+.top-ring-btn .ring-fg{
+  stroke:var(--green);
+  stroke-dasharray:125.66;
+  stroke-dashoffset:125.66;
+  stroke-linecap:round;
+  transition:stroke-dashoffset .1s linear;
+}
+.top-ring-btn span{position:relative;z-index:1;font-weight:900;font-size:1.05rem;line-height:1}
+
+/* Mobile Sticky Bottom CTA Bar */
+.mobile-sticky-cta{
+  display:none;
+  position:fixed;left:0;right:0;bottom:0;z-index:55;
+  padding:.65rem .9rem calc(.65rem + env(safe-area-inset-bottom));
+  background:var(--hdr-bg);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line-hi);
+  box-shadow:0 -.6rem 2rem #0006;
+  gap:.6rem;align-items:center;
+  transform:translateY(110%);transition:transform .32s ease;
+}
+.mobile-sticky-cta.visible{transform:translateY(0)}
+.mobile-sticky-cta .btn{flex:1;min-height:2.6rem;padding:.55rem .9rem;font-size:.82rem}
+
 .topline{height:3px;position:fixed;top:0;left:0;background:linear-gradient(90deg,var(--green),var(--gold),var(--cyan));width:0;z-index:99}
 .toast{
-  position:fixed;bottom:6.5rem;left:50%;transform:translate(-50%,1rem);
-  background:#dffff0;color:#052216;padding:.7rem 1.25rem;border-radius:.9rem;
-  font-weight:800;font-size:.82rem;opacity:0;transition:.25s;z-index:70;pointer-events:none;
-  box-shadow:0 .8rem 2rem #0009;
+  position:fixed;bottom:6.8rem;left:50%;transform:translate(-50%,1rem);
+  background:#dffff0;color:#052216;padding:.72rem 1.25rem;border-radius:.9rem;
+  font-weight:800;font-size:.82rem;opacity:0;transition:.25s;z-index:190;pointer-events:none;
+  box-shadow:0 .8rem 2rem #0009;max-width:90vw;text-align:center;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#fee2e2;color:#7f1d1d;border:1px solid #ef4444}
 
 @keyframes pulse{50%{box-shadow:0 0 0 .65rem #48f0b000}}
 @keyframes float{50%{transform:translateY(-.55rem)}}
@@ -655,31 +828,40 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
 @keyframes shimmerLoad{to{background-position:-200% 0}}
 
 /* Responsive Breakpoints */
-@media(max-width:960px){
-  .hero{grid-template-columns:1fr;padding:2.2rem 0 2.8rem;gap:2.2rem}
-  .hero-art{max-width:38rem;margin:auto;width:100%}
-  .bento-card,.bento-card.wide,.bento-card.featured{grid-column:span 6}
-  .portal-grid,.grid,.use-grid{grid-template-columns:repeat(2,1fr)}
-  .split,.calc,.cmp-wrap,.contact-grid{grid-template-columns:1fr}
+@media(max-width:1060px){
   .links{
     display:none;position:absolute;top:5rem;left:-1.1rem;right:-1.1rem;
-    padding:1.1rem;background:#071210fc;flex-direction:column;align-items:stretch;gap:.4rem;
-    border-bottom:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    box-shadow:0 1.5rem 3rem #000c;
+    padding:1.1rem;background:var(--bg-elev);flex-direction:column;align-items:stretch;gap:.4rem;
+    border-bottom:1px solid var(--line);box-shadow:0 1.5rem 3rem #000c;
   }
   .links.open{display:flex}
   .links a{padding:.72rem 1rem;font-size:.95rem;border-radius:.9rem}
   .links .mob-cta{display:inline-flex;margin-top:.4rem}
   .menu{display:inline-flex}
   .nav>.btn{display:none}
+}
+
+@media(max-width:920px){
+  .hero{grid-template-columns:1fr;padding:2.2rem 0 2.8rem;gap:2.2rem}
+  .hero-art{max-width:38rem;margin:auto;width:100%}
+  .bento-card,.bento-card.featured{grid-column:span 6}
+  .portal-grid,.grid,.use-grid{grid-template-columns:repeat(2,1fr)}
+  .split,.calc,.cmp-wrap,.contact-grid{grid-template-columns:1fr}
   .c1{left:.5rem;top:8%}
   .c2{right:.5rem;bottom:8%}
+}
+
+@media(max-width:768px){
+  .mobile-sticky-cta{display:flex}
+  body.has-sticky-bar .float-wa{bottom:calc(5rem + env(safe-area-inset-bottom))}
+  body.has-sticky-bar .top-ring-btn{bottom:calc(9.3rem + env(safe-area-inset-bottom))}
+  .kbd-hint{display:none}
 }
 
 @media(max-width:600px){
   .wrap{width:calc(100% - 1.6rem)}
   section{padding:3.2rem 0}
-  .bento-card,.bento-card.wide,.bento-card.featured,.portal-grid,.grid,.use-grid,.price-wrap{grid-template-columns:1fr;grid-column:span 1}
+  .bento-card,.bento-card.featured,.portal-grid,.grid,.use-grid,.price-wrap{grid-template-columns:1fr;grid-column:span 1}
   .bento{grid-template-columns:1fr}
   .cmd-row{grid-template-columns:1fr;gap:.55rem}
   .cmd-code{width:fit-content}
@@ -689,9 +871,10 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   .stat span{font-size:.65rem}
   .actions{flex-direction:column}
   .actions .btn{width:100%}
-  .float-wa{width:3.35rem;height:3.35rem;right:1rem}
-  .top-btn{right:1.25rem}
+  .float-wa{width:3.3rem;height:3.3rem;right:1rem}
+  .top-ring-btn{right:1.15rem;width:2.9rem;height:2.9rem}
   .chip{font-size:.7rem;padding:.38rem .72rem}
+  .icon-pill{height:2.2rem;min-width:2.2rem;padding:0 .5rem;font-size:.74rem}
 }
 
 @media(min-width:1600px){
@@ -699,17 +882,27 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   .wrap{width:min(var(--max),calc(100% - 6vw))}
   .hero{gap:5rem}
 }
-@media(min-width:2400px){
-  :root{--max:108rem}
-  .wrap{width:min(var(--max),calc(100% - 8vw))}
-}
 @media(hover:none){
   .card:hover,.bento-card:hover,.portal:hover{transform:none}
   .holo-frame{transform:none!important}
 }
-@media(prefers-reduced-motion:reduce){
-  *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition-duration:.01ms!important}
-  #pre{display:none!important}
+
+/* Print Stylesheet (Ctrl+P on Pricing Page & Site) */
+@media print{
+  #bg,.aur,#glow,.topline,.hdr,.float-wa,.top-ring-btn,.mobile-sticky-cta,.page-nav-footer,.marq-wrap,.modal-backdrop,#pre,.no-print{
+    display:none!important;
+  }
+  body{background:#fff!important;color:#000!important;padding:0!important}
+  .page-view{display:none!important}
+  .page-view.active{display:block!important}
+  .sub-hero{background:none!important;border-bottom:2px solid #000;padding:1rem 0!important}
+  .shine{background:none!important;color:#000!important;-webkit-text-fill-color:#000!important}
+  .price,.calc,.card,.cmp,.use-card{
+    background:#fff!important;color:#000!important;border:1px solid #999!important;box-shadow:none!important;
+    break-inside:avoid;
+  }
+  .amount,.tot b,.kicker{color:#000!important}
+  .btn{display:none!important}
 }
 </style>
 </head>
@@ -719,7 +912,7 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   <div class="pre-box">
     <div class="pre-ring"></div>
     <b>D GO AI</b>
-    <small>පූරණය වෙමින් පවතී...</small>
+    <small data-i18n="loading">පූරණය වෙමින් පවතී...</small>
   </div>
 </div>
 
@@ -741,16 +934,27 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
         </div>
         <span>D GO AI<small>INTELLIGENCE THAT NEVER SLEEPS</small></span>
       </a>
+
       <div class="links" id="navLinks">
-        <a href="#home" data-page="home" class="on">මුල් පිටුව</a>
-        <a href="#features" data-page="features">විශේෂාංග</a>
-        <a href="#demo" data-page="demo">සජීවී Demo</a>
-        <a href="#pricing" data-page="pricing">මිල ගණන්</a>
-        <a href="#faq" data-page="faq">තොරතුරු & FAQ</a>
-        <a href="#contact" data-page="contact">සම්බන්ධ වන්න</a>
-        <a class="btn mob-cta" href="#contact" data-page="contact">දැන්ම අමතන්න</a>
+        <a href="#home" data-page="home" class="on" data-i18n="nav_home">මුල් පිටුව</a>
+        <a href="#features" data-page="features" data-i18n="nav_features">විශේෂාංග</a>
+        <a href="#demo" data-page="demo" data-i18n="nav_demo">සජීවී Demo</a>
+        <a href="#pricing" data-page="pricing" data-i18n="nav_pricing">මිල ගණන්</a>
+        <a href="#faq" data-page="faq" data-i18n="nav_faq">තොරතුරු & FAQ</a>
+        <a href="#contact" data-page="contact" data-i18n="nav_contact">සම්බන්ධ වන්න</a>
+        <a class="btn mob-cta" href="#contact" data-page="contact" data-i18n="cta_contact">දැන්ම අමතන්න</a>
       </div>
-      <a class="btn sm" href="#contact" data-page="contact">අප අමතන්න</a>
+
+      <!-- Interactive Utility Controls -->
+      <div class="nav-tools">
+        <button type="button" class="icon-pill" id="searchBtn" aria-label="සොයන්න (Ctrl+K)" title="Search (Ctrl+K)">🔍 <span class="kbd-hint">Ctrl+K</span></button>
+        <button type="button" class="icon-pill" id="themeBtn" aria-label="තේමාව වෙනස් කරන්න" title="Theme Toggle">🌙</button>
+        <button type="button" class="icon-pill" id="langBtn" aria-label="භාෂාව වෙනස් කරන්න" title="Switch Language">EN</button>
+        <button type="button" class="icon-pill" id="fxBtn" aria-label="Animations අඩු කරන්න" title="Reduce Effects">✨</button>
+        <button type="button" class="icon-pill" id="pwaBtn" aria-label="App Install කරන්න" title="Install App">📲</button>
+      </div>
+
+      <a class="btn sm" href="#contact" data-page="contact" data-i18n="cta_contact">අප අමතන්න</a>
       <button class="menu" id="menuBtn" type="button" aria-label="මෙනුව විවෘත කරන්න" aria-expanded="false">☰</button>
     </nav>
   </header>
@@ -763,23 +967,23 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   ========================================================== -->
   <div class="page-view active" id="page-home" data-view="home">
     <section class="wrap hero">
-      <div>
-        <div class="pill"><i class="dot"></i>24/7 ස්මාර්ට් WhatsApp AI සහායකයා</div>
-        <h1>ඔබේ WhatsApp ගිණුම<br><span class="shine">දැන් තවත් ස්මාර්ට්.</span></h1>
+      <div class="reveal">
+        <div class="pill"><i class="dot"></i><span data-i18n="hero_pill">24/7 ස්මාර්ට් WhatsApp AI සහායකයා</span></div>
+        <h1><span data-i18n="hero_h1_a">ඔබේ WhatsApp ගිණුම</span><br><span class="shine" data-i18n="hero_h1_b">දැන් තවත් ස්මාර්ට්.</span></h1>
         <div class="typed">D GO AI <span id="typed"></span><i></i></div>
-        <p class="lead">ප්‍රශ්නවලට ඉක්මන් පිළිතුරු, මාධ්‍ය මෙවලම් සහ එදිනෙදා වැඩ පහසු කරන සරල විධාන — වෙනම App දාන්නේ නැතුව ඔබ දැනටමත් භාවිතා කරන WhatsApp එක තුළින්ම ලබාගන්න.</p>
+        <p class="lead" data-i18n="hero_lead">ප්‍රශ්නවලට ඉක්මන් පිළිතුරු, මාධ්‍ය මෙවලම් සහ එදිනෙදා වැඩ පහසු කරන සරල විධාන — වෙනම App දාන්නේ නැතුව ඔබ දැනටමත් භාවිතා කරන WhatsApp එක තුළින්ම ලබාගන්න.</p>
         <div class="actions">
-          <a class="btn" href="#pricing" data-page="pricing">මිල ගණන් බලන්න</a>
-          <a class="btn alt" href="#demo" data-page="demo">සජීවීව අත්හදා බලන්න</a>
+          <a class="btn" href="#pricing" data-page="pricing" data-i18n="hero_btn1">මිල ගණන් බලන්න</a>
+          <a class="btn alt" href="#demo" data-page="demo" data-i18n="hero_btn2">සජීවීව අත්හදා බලන්න</a>
         </div>
-        <div class="stats">
-          <div class="stat"><b>24/7 AI</b><span>නොනවතින සහාය</span></div>
-          <div class="stat"><b>රු. 2,000</b><span>එක් වරක් (Setup)</span></div>
-          <div class="stat"><b>රු. 500</b><span>මාසික ගාස්තුව</span></div>
+        <div class="stats" id="heroStats">
+          <div class="stat"><b><span id="cnt24">0</span>/7 AI</b><span data-i18n="stat_1">නොනවතින සහාය</span></div>
+          <div class="stat"><b><span data-i18n="rs">රු.</span> <span id="cnt2000">0</span></b><span data-i18n="stat_2">එක් වරක් (Setup)</span></div>
+          <div class="stat"><b><span data-i18n="rs">රු.</span> <span id="cnt500">0</span></b><span data-i18n="stat_3">මාසික ගාස්තුව</span></div>
         </div>
       </div>
 
-      <div class="hero-art">
+      <div class="hero-art reveal d2">
         <div class="holo-frame" id="tilt">
           <div class="holo-inner loading" id="heroImgBox">
             <img id="heroImg" src="assets/dgoai-hero-banner.png" data-retry-src="assets/dgoai-hero-banner.png" alt="D GO AI WhatsApp AI සහායකයා" decoding="async" fetchpriority="high">
@@ -794,8 +998,8 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
             <span class="hud-c hc3"></span>
             <span class="hud-c hc4"></span>
           </div>
-          <div class="chip c1">✦ ඉක්මන් AI පිළිතුරු</div>
-          <div class="chip c2">⚡ සරල විධාන (Commands)</div>
+          <div class="chip c1" data-i18n="chip_1">✦ ඉක්මන් AI පිළිතුරු</div>
+          <div class="chip c2" data-i18n="chip_2">⚡ සරල විධාන (Commands)</div>
         </div>
       </div>
     </section>
@@ -809,78 +1013,100 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
     <!-- Bento Highlights -->
     <section>
       <div class="wrap">
-        <div class="head">
+        <div class="head reveal">
           <div class="kicker">D GO AI ENGINE</div>
-          <h2>ඇයි හැමෝම <span class="shine">D GO AI</span> තෝරාගන්නේ?</h2>
-          <p>සංකීර්ණ App වලින් තොරව, ඔබට හුරුපුරුදු WhatsApp පරිසරය තුළම සියලුම ස්මාර්ට් පහසුකම්.</p>
+          <h2><span data-i18n="bento_h2_a">ඇයි හැමෝම</span> <span class="shine">D GO AI</span> <span data-i18n="bento_h2_b">තෝරාගන්නේ?</span></h2>
+          <p data-i18n="bento_sub">සංකීර්ණ App වලින් තොරව, ඔබට හුරුපුරුදු WhatsApp පරිසරය තුළම සියලුම ස්මාර්ට් පහසුකම්.</p>
         </div>
         <div class="bento">
-          <div class="bento-card featured">
+          <div class="bento-card featured reveal">
             <div class="ico">✦</div>
-            <h3>සිංහල සහ ඉංග්‍රීසි භාෂාවෙන් බුද්ධිමත් AI සහාය</h3>
-            <p style="color:var(--muted);font-size:.9rem">ඔබට දැනගැනීමට අවශ්‍ය ඕනෑම ප්‍රශ්නයක් සාමාන්‍ය මිතුරෙකුට යවන පණිවිඩයක් මෙන් ලියා යවන්න. D GO AI තත්පර කිහිපයකින් පැහැදිලි, නිවැරදි පිළිතුරක් ලබා දෙයි.</p>
+            <h3 data-i18n="b1_t">සිංහල සහ ඉංග්‍රීසි භාෂාවෙන් බුද්ධිමත් AI සහාය</h3>
+            <p style="color:var(--muted);font-size:.9rem" data-i18n="b1_d">ඔබට දැනගැනීමට අවශ්‍ය ඕනෑම ප්‍රශ්නයක් සාමාන්‍ය මිතුරෙකුට යවන පණිවිඩයක් මෙන් ලියා යවන්න. D GO AI තත්පර කිහිපයකින් පැහැදිලි, නිවැරදි පිළිතුරක් ලබා දෙයි.</p>
             <div style="margin-top:1.1rem">
-              <a class="btn sm" href="#demo" data-page="demo">චැට් එක ටෙස්ට් කරන්න →</a>
+              <a class="btn sm" href="#demo" data-page="demo" data-i18n="b1_btn">චැට් එක ටෙස්ට් කරන්න →</a>
             </div>
           </div>
-          <div class="bento-card">
+          <div class="bento-card reveal d1">
             <div class="ico">⚡</div>
-            <h3>ක්ෂණික විධාන</h3>
-            <p style="color:var(--muted);font-size:.86rem">කෙටි Command එකකින් අවශ්‍ය සේවාව තත්පරයෙන් ලබාගන්න.</p>
+            <h3 data-i18n="b2_t">ක්ෂණික විධාන</h3>
+            <p style="color:var(--muted);font-size:.86rem" data-i18n="b2_d">කෙටි Command එකකින් අවශ්‍ය සේවාව තත්පරයෙන් ලබාගන්න.</p>
           </div>
-          <div class="bento-card">
+          <div class="bento-card reveal">
             <div class="ico">🎧</div>
-            <h3>මාධ්‍ය මෙවලම්</h3>
-            <p style="color:var(--muted);font-size:.86rem">සහාය දක්වන මාධ්‍ය ගොනු WhatsApp තුළින්ම හසුරුවන්න.</p>
+            <h3 data-i18n="b3_t">මාධ්‍ය මෙවලම්</h3>
+            <p style="color:var(--muted);font-size:.86rem" data-i18n="b3_d">සහාය දක්වන මාධ්‍ය ගොනු WhatsApp තුළින්ම හසුරුවන්න.</p>
           </div>
-          <div class="bento-card">
+          <div class="bento-card reveal d1">
             <div class="ico">📱</div>
-            <h3>Phone එකට බරක් නැත</h3>
-            <p style="color:var(--muted);font-size:.86rem">අමතර App Install කිරීමට අවශ්‍ය නොවන නිසා Storage ඉතිරි වේ.</p>
+            <h3 data-i18n="b4_t">Phone එකට බරක් නැත</h3>
+            <p style="color:var(--muted);font-size:.86rem" data-i18n="b4_d">අමතර App Install කිරීමට අවශ්‍ය නොවන නිසා Storage ඉතිරි වේ.</p>
           </div>
-          <div class="bento-card">
+          <div class="bento-card reveal d2">
             <div class="ico">🔄</div>
-            <h3>නිරන්තර Updates</h3>
-            <p style="color:var(--muted);font-size:.86rem">නව AI විශේෂාංග සහ මෙවලම් නිරන්තරයෙන්ම එකතු වේ.</p>
+            <h3 data-i18n="b5_t">නිරන්තර Updates</h3>
+            <p style="color:var(--muted);font-size:.86rem" data-i18n="b5_d">නව AI විශේෂාංග සහ මෙවලම් නිරන්තරයෙන්ම එකතු වේ.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⭐ Auto-Rotating Testimonials Carousel (Every 5.5s) -->
+    <section style="padding-top:1rem">
+      <div class="wrap">
+        <div class="head reveal">
+          <div class="kicker" data-i18n="testi_kicker">පරිශීලක අදහස්</div>
+          <h2><span data-i18n="testi_h2_a">භාවිතා කරන අය</span> <span class="shine" data-i18n="testi_h2_b">කියන දේ.</span></h2>
+        </div>
+        <div class="testi-box reveal" id="testiBox">
+          <div class="testi-progress" id="testiProg"></div>
+          <div id="testiSlides"></div>
+          <div class="testi-author" style="margin-top:1rem">
+            <div class="testi-user" id="testiUserInfo"></div>
+            <div class="testi-controls">
+              <button type="button" class="icon-pill" id="testiPrev" aria-label="පෙර අදහස">←</button>
+              <div id="testiDots" style="display:flex;gap:.35rem"></div>
+              <button type="button" class="icon-pill" id="testiNext" aria-label="ඊළඟ අදහස">→</button>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Explore Other Pages Portal -->
-    <section style="padding-top:1rem">
+    <section style="padding-top:1.5rem">
       <div class="wrap">
-        <div class="head">
-          <div class="kicker">වෙබ් අඩවියේ පිටු</div>
-          <h2>වැඩිදුර විස්තර <span class="shine">තෝරා බලන්න.</span></h2>
+        <div class="head reveal">
+          <div class="kicker" data-i18n="portal_kicker">වෙබ් අඩවියේ පිටු</div>
+          <h2><span data-i18n="portal_h2_a">වැඩිදුර විස්තර</span> <span class="shine" data-i18n="portal_h2_b">තෝරා බලන්න.</span></h2>
         </div>
         <div class="portal-grid">
-          <a class="portal" href="#features" data-page="features">
+          <a class="portal reveal" href="#features" data-page="features">
             <div>
-              <div class="portal-top"><span class="portal-num">පිටුව 02</span><span class="portal-arrow">→</span></div>
-              <h3>විශේෂාංග සහ විධාන</h3>
-              <p>Bot එකේ සියලුම පහසුකම් සහ Commands ලැයිස්තුව බලන්න.</p>
+              <div class="portal-top"><span class="portal-num">02</span><span class="portal-arrow">→</span></div>
+              <h3 data-i18n="p2_t">විශේෂාංග සහ විධාන</h3>
+              <p data-i18n="p2_d">Bot එකේ සියලුම පහසුකම් සහ Commands ලැයිස්තුව බලන්න.</p>
             </div>
           </a>
-          <a class="portal" href="#demo" data-page="demo">
+          <a class="portal reveal d1" href="#demo" data-page="demo">
             <div>
-              <div class="portal-top"><span class="portal-num">පිටුව 03</span><span class="portal-arrow">→</span></div>
-              <h3>සජීවී Demo අත්දැකීම</h3>
-              <p>WhatsApp එක ඇතුළේ Bot වැඩ කරන හැටි සජීවීව ටෙස්ට් කරන්න.</p>
+              <div class="portal-top"><span class="portal-num">03</span><span class="portal-arrow">→</span></div>
+              <h3 data-i18n="p3_t">සජීවී Demo අත්දැකීම</h3>
+              <p data-i18n="p3_d">WhatsApp එක ඇතුළේ Bot වැඩ කරන හැටි සජීවීව ටෙස්ට් කරන්න.</p>
             </div>
           </a>
-          <a class="portal" href="#pricing" data-page="pricing">
+          <a class="portal reveal d2" href="#pricing" data-page="pricing">
             <div>
-              <div class="portal-top"><span class="portal-num">පිටුව 04</span><span class="portal-arrow">→</span></div>
-              <h3>මිල ගණන් & Calculator</h3>
-              <p>Setup ගාස්තුව සහ මාසික සැලසුම් වියදම ගණන් බලන්න.</p>
+              <div class="portal-top"><span class="portal-num">04</span><span class="portal-arrow">→</span></div>
+              <h3 data-i18n="p4_t">මිල ගණන් & Calculator</h3>
+              <p data-i18n="p4_d">Setup ගාස්තුව සහ මාසික සැලසුම් වියදම ගණන් බලන්න.</p>
             </div>
           </a>
-          <a class="portal" href="#faq" data-page="faq">
+          <a class="portal reveal d2" href="#faq" data-page="faq">
             <div>
-              <div class="portal-top"><span class="portal-num">පිටුව 05</span><span class="portal-arrow">→</span></div>
-              <h3>තොරතුරු සහ FAQ</h3>
-              <p>නිතර අසන ප්‍රශ්න සහ පද්ධතිය පිළිබඳ සම්පූර්ණ විස්තර.</p>
+              <div class="portal-top"><span class="portal-num">05</span><span class="portal-arrow">→</span></div>
+              <h3 data-i18n="p5_t">තොරතුරු සහ FAQ</h3>
+              <p data-i18n="p5_d">නිතර අසන ප්‍රශ්න සහ පද්ධතිය පිළිබඳ සම්පූර්ණ විස්තර.</p>
             </div>
           </a>
         </div>
@@ -894,72 +1120,81 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   <div class="page-view" id="page-features" data-view="features">
     <div class="sub-hero">
       <div class="wrap">
-        <div class="crumb"><a href="#home" data-page="home">මුල් පිටුව</a> / <span>විශේෂාංග</span></div>
-        <h1>D GO AI <span class="shine">විශේෂාංග සහ විධාන</span></h1>
-        <p>ඔබේ දෛනික කටයුතු වේගවත් කිරීමට නිර්මාණය කළ සියලුම AI පහසුකම් සහ විධාන එකම තැනකින්.</p>
+        <div class="crumb"><a href="#home" data-page="home" data-i18n="nav_home">මුල් පිටුව</a> / <span data-i18n="nav_features">විශේෂාංග</span></div>
+        <h1>D GO AI <span class="shine" data-i18n="feat_h1">විශේෂාංග සහ විධාන</span></h1>
+        <p data-i18n="feat_sub">ඔබේ දෛනික කටයුතු වේගවත් කිරීමට නිර්මාණය කළ සියලුම AI පහසුකම් සහ විධාන එකම තැනකින්.</p>
       </div>
     </div>
 
     <section>
       <div class="wrap">
+        <!-- 🔍 Live Command & Feature Search Box -->
+        <div class="feat-toolbar">
+          <div class="search-input-wrap">
+            <input type="search" id="cmdSearchInput" placeholder="🔍 විශේෂාංග හෝ විධාන සොයන්න... (.ai, .menu, media, help)" aria-label="Command Search">
+            <button type="button" class="clear-search" id="clearCmdSearch" aria-label="Clear">✕</button>
+          </div>
+          <div class="search-meta" id="cmdSearchCount">සියලුම විශේෂාංග 6 සහ විධාන 4 පෙන්වයි</div>
+        </div>
+
         <div class="filter-bar" role="group" aria-label="විශේෂාංග වර්ගීකරණය">
-          <button type="button" class="f-btn active" data-filter="all">සියලුම විශේෂාංග</button>
-          <button type="button" class="f-btn" data-filter="ai">AI සහාය</button>
-          <button type="button" class="f-btn" data-filter="cmd">විධාන (Commands)</button>
-          <button type="button" class="f-btn" data-filter="tools">මාධ්‍ය & මෙවලම්</button>
+          <button type="button" class="f-btn active" data-filter="all" data-i18n="flt_all">සියලුම විශේෂාංග</button>
+          <button type="button" class="f-btn" data-filter="ai" data-i18n="flt_ai">AI සහාය</button>
+          <button type="button" class="f-btn" data-filter="cmd" data-i18n="flt_cmd">විධාන (Commands)</button>
+          <button type="button" class="f-btn" data-filter="tools" data-i18n="flt_tools">මාධ්‍ය & මෙවලම්</button>
         </div>
 
         <div class="grid" id="featureGrid">
-          <div class="card" data-cat="ai">
+          <div class="card reveal" data-cat="ai">
             <div>
               <div class="ico">✦</div>
-              <h3>AI බුද්ධිමත් ප්‍රශ්න-පිළිතුරු</h3>
-              <p>අධ්‍යාපනික කරුණු, ව්‍යාපාරික අදහස්, ලිපි කෙටුම්පත් හෝ ඕනෑම තොරතුරක් සරල පණිවිඩයකින් අසා දැනගන්න.</p>
+              <h3 data-i18n="f1_t">AI බුද්ධිමත් ප්‍රශ්න-පිළිතුරු</h3>
+              <p data-i18n="f1_d">අධ්‍යාපනික කරුණු, ව්‍යාපාරික අදහස්, ලිපි කෙටුම්පත් හෝ ඕනෑම තොරතුරක් සරල පණිවිඩයකින් අසා දැනගන්න.</p>
             </div>
-            <span class="cmd-badge">.ai ඔබේ ප්‍රශ්නය</span>
+            <span class="cmd-badge" data-copy-cmd=".ai">.ai ඔබේ ප්‍රශ්නය 📋</span>
           </div>
 
-          <div class="card" data-cat="cmd">
+          <div class="card reveal d1" data-cat="cmd">
             <div>
               <div class="ico">⚡</div>
-              <h3>ක්ෂණික විධාන පද්ධතිය</h3>
-              <p>දිගු පණිවිඩ ටයිප් නොකර, කෙටි Command එකක් මඟින් Bot එකේ ඕනෑම සේවාවක් තත්පරයෙන් ක්‍රියාත්මක කරන්න.</p>
+              <h3 data-i18n="f2_t">ක්ෂණික විධාන පද්ධතිය</h3>
+              <p data-i18n="f2_d">දිගු පණිවිඩ ටයිප් නොකර, කෙටි Command එකක් මඟින් Bot එකේ ඕනෑම සේවාවක් තත්පරයෙන් ක්‍රියාත්මක කරන්න.</p>
             </div>
-            <span class="cmd-badge">.menu</span>
+            <span class="cmd-badge" data-copy-cmd=".menu">.menu 📋</span>
           </div>
 
-          <div class="card" data-cat="tools">
+          <div class="card reveal d2" data-cat="tools">
             <div>
               <div class="ico">🎧</div>
-              <h3>මාධ්‍ය මෙවලම් (Media Tools)</h3>
-              <p>සහාය දක්වන ඕඩියෝ, වීඩියෝ සහ වෙනත් මාධ්‍ය පහසුකම් WhatsApp සංවාදයෙන් පිටතට නොයා භාවිතා කරන්න.</p>
+              <h3 data-i18n="f3_t">මාධ්‍ය මෙවලම් (Media Tools)</h3>
+              <p data-i18n="f3_d">සහාය දක්වන ඕඩියෝ, වීඩියෝ සහ වෙනත් මාධ්‍ය පහසුකම් WhatsApp සංවාදයෙන් පිටතට නොයා භාවිතා කරන්න.</p>
             </div>
-            <span class="cmd-badge">.media</span>
+            <span class="cmd-badge" data-copy-cmd=".media">.media 📋</span>
           </div>
 
-          <div class="card" data-cat="tools">
+          <div class="card reveal" data-cat="tools">
             <div>
               <div class="ico">🛠</div>
-              <h3>එදිනෙදා ප්‍රයෝජනවත් මෙවලම්</h3>
-              <p>දෛනික වැඩ කටයුතු පහසු කරන විශේෂ කෙටි මෙවලම් (Utility Tools) එකතුවක් ඔබේ අතේම.</p>
+              <h3 data-i18n="f4_t">එදිනෙදා ප්‍රයෝජනවත් මෙවලම්</h3>
+              <p data-i18n="f4_d">දෛනික වැඩ කටයුතු පහසු කරන විශේෂ කෙටි මෙවලම් (Utility Tools) එකතුවක් ඔබේ අතේම.</p>
             </div>
-            <span class="cmd-badge">.tools</span>
+            <span class="cmd-badge" data-copy-cmd=".tools">.tools 📋</span>
           </div>
 
-          <div class="card" data-cat="ai">
+          <div class="card reveal d1" data-cat="ai">
             <div>
               <div class="ico">🌐</div>
-              <h3>සිංහල සහ ඉංග්‍රීසි සහාය</h3>
-              <p>ඔබට පහසු ඕනෑම භාෂාවකින් (සිංහල, Singlish හෝ English) සංවාද පවත්වා පිළිතුරු ලබාගත හැක.</p>
+              <h3 data-i18n="f5_t">සිංහල සහ ඉංග්‍රීසි සහාය</h3>
+              <p data-i18n="f5_d">ඔබට පහසු ඕනෑම භාෂාවකින් (සිංහල, Singlish හෝ English) සංවාද පවත්වා පිළිතුරු ලබාගත හැක.</p>
             </div>
             <span class="cmd-badge">සිංහල / English</span>
           </div>
 
-          <div class="card" data-cat="cmd">
+          <div class="card reveal d2" data-cat="cmd">
             <div>
               <div class="ico">🔄</div>
-              <h3>නිරන්තර යාවත්කාලීන කිරීම්</h3>
-              <p>පද්ධතිය දියුණු වන විට නව AI හැකියාවන් සහ අලුත් විධාන ඔබේ සේවාවට නිරන්තරයෙන්ම එකතු වේ.</p>
+              <h3 data-i18n="f6_t">නිරන්තර යාවත්කාලීන කිරීම්</h3>
+              <p data-i18n="f6_d">පද්ධතිය දියුණු වන විට නව AI හැකියාවන් සහ අලුත් විධාන ඔබේ සේවාවට නිරන්තරයෙන්ම එකතු වේ.</p>
             </div>
             <span class="cmd-badge">Auto Updates</span>
           </div>
@@ -967,66 +1202,66 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
 
         <!-- Command Directory -->
         <div style="margin-top:4rem">
-          <div class="head">
+          <div class="head reveal">
             <div class="kicker">COMMAND DIRECTORY</div>
-            <h2>ප්‍රධාන විධාන <span class="shine">හඳුනාගන්න</span></h2>
-            <p>Bot එක තුළ භාවිතා වන සරල විධාන කිහිපයක් පහත දැක්වේ. (සැකසුම අනුව විධාන ලැයිස්තුව වෙනස් විය හැක)</p>
+            <h2><span data-i18n="cmd_h2_a">ප්‍රධාන විධාන</span> <span class="shine" data-i18n="cmd_h2_b">හඳුනාගන්න</span></h2>
+            <p data-i18n="cmd_sub">Bot එක තුළ භාවිතා වන සරල විධාන කිහිපයක් පහත දැක්වේ. (Command එක Click කර පිටපත් කරගත හැක)</p>
           </div>
-          <div class="cmd-table-wrap">
+          <div class="cmd-table-wrap reveal" id="cmdTable">
             <div class="cmd-row">
-              <span class="cmd-code">.ai</span>
-              <div class="cmd-desc"><b>AI සහායකයා සමඟ කතා කිරීම</b><span>ඕනෑම ප්‍රශ්නයක් හෝ අදහසක් විමසීමට භාවිතා කරයි.</span></div>
-              <a class="btn alt sm" href="#demo" data-page="demo" data-try-cmd="ai">ටෙස්ට් කරන්න →</a>
+              <span class="cmd-code" data-copy-cmd=".ai">.ai</span>
+              <div class="cmd-desc"><b data-i18n="c_ai_t">AI සහායකයා සමඟ කතා කිරීම</b><span data-i18n="c_ai_d">ඕනෑම ප්‍රශ්නයක් හෝ අදහසක් විමසීමට භාවිතා කරයි.</span></div>
+              <a class="btn alt sm" href="#demo" data-page="demo" data-try-cmd="ai" data-i18n="try_btn">ටෙස්ට් කරන්න →</a>
             </div>
             <div class="cmd-row">
-              <span class="cmd-code">.menu</span>
-              <div class="cmd-desc"><b>සම්පූර්ණ විධාන ලැයිස්තුව</b><span>ඔබේ ගිණුමට සක්‍රීය කර ඇති සියලුම විධාන බැලීමට.</span></div>
-              <a class="btn alt sm" href="#demo" data-page="demo" data-try-cmd="menu">ටෙස්ට් කරන්න →</a>
+              <span class="cmd-code" data-copy-cmd=".menu">.menu</span>
+              <div class="cmd-desc"><b data-i18n="c_mn_t">සම්පූර්ණ විධාන ලැයිස්තුව</b><span data-i18n="c_mn_d">ඔබේ ගිණුමට සක්‍රීය කර ඇති සියලුම විධාන බැලීමට.</span></div>
+              <a class="btn alt sm" href="#demo" data-page="demo" data-try-cmd="menu" data-i18n="try_btn">ටෙස්ට් කරන්න →</a>
             </div>
             <div class="cmd-row">
-              <span class="cmd-code">.media</span>
-              <div class="cmd-desc"><b>මාධ්‍ය මෙවලම් වෙත පිවිසීම</b><span>සහාය දක්වන ඕඩියෝ සහ වීඩියෝ මෙවලම් භාවිතයට.</span></div>
-              <a class="btn alt sm" href="#demo" data-page="demo" data-try-cmd="media">ටෙස්ට් කරන්න →</a>
+              <span class="cmd-code" data-copy-cmd=".media">.media</span>
+              <div class="cmd-desc"><b data-i18n="c_md_t">මාධ්‍ය මෙවලම් වෙත පිවිසීම</b><span data-i18n="c_md_d">සහාය දක්වන ඕඩියෝ සහ වීඩියෝ මෙවලම් භාවිතයට.</span></div>
+              <a class="btn alt sm" href="#demo" data-page="demo" data-try-cmd="media" data-i18n="try_btn">ටෙස්ට් කරන්න →</a>
             </div>
             <div class="cmd-row">
-              <span class="cmd-code">.help</span>
-              <div class="cmd-desc"><b>උපදෙස් සහ සහාය</b><span>විධාන භාවිතා කරන ආකාරය පිළිබඳ ඉක්මන් මඟපෙන්වීම.</span></div>
-              <a class="btn alt sm" href="#demo" data-page="demo" data-try-cmd="help">ටෙස්ට් කරන්න →</a>
+              <span class="cmd-code" data-copy-cmd=".help">.help</span>
+              <div class="cmd-desc"><b data-i18n="c_hp_t">උපදෙස් සහ සහාය</b><span data-i18n="c_hp_d">විධාන භාවිතා කරන ආකාරය පිළිබඳ ඉක්මන් මඟපෙන්වීම.</span></div>
+              <a class="btn alt sm" href="#demo" data-page="demo" data-try-cmd="help" data-i18n="try_btn">ටෙස්ට් කරන්න →</a>
             </div>
           </div>
         </div>
 
         <!-- Comparison -->
         <div style="margin-top:4rem">
-          <div class="head">
-            <div class="kicker">වෙනස වටහා ගන්න</div>
-            <h2>සාමාන්‍ය ක්‍රමය vs <span class="shine">D GO AI</span></h2>
+          <div class="head reveal">
+            <div class="kicker" data-i18n="cmp_k">වෙනස වටහා ගන්න</div>
+            <h2><span data-i18n="cmp_h2">සාමාන්‍ය ක්‍රමය vs</span> <span class="shine">D GO AI</span></h2>
           </div>
           <div class="cmp-wrap">
-            <div class="cmp">
-              <h3>සාමාන්‍ය ක්‍රමය</h3>
+            <div class="cmp reveal">
+              <h3 data-i18n="cmp_old">සාමාන්‍ය ක්‍රමය</h3>
               <ul>
-                <li><span class="bad">✕</span> විවිධ වැඩවලට වෙන වෙනම App සහ වෙබ් අඩවි භාවිතා කිරීමට සිදුවීම</li>
-                <li><span class="bad">✕</span> සංකීර්ණ ගිණුම් සැකසීම් සහ මුරපද මතක තබා ගැනීම</li>
-                <li><span class="bad">✕</span> දුරකථනයේ Storage සහ Data වැඩිපුර වැය වීම</li>
+                <li><span class="bad">✕</span> <span data-i18n="cmp_o1">විවිධ වැඩවලට වෙන වෙනම App සහ වෙබ් අඩවි භාවිතා කිරීමට සිදුවීම</span></li>
+                <li><span class="bad">✕</span> <span data-i18n="cmp_o2">සංකීර්ණ ගිණුම් සැකසීම් සහ මුරපද මතක තබා ගැනීම</span></li>
+                <li><span class="bad">✕</span> <span data-i18n="cmp_o3">දුරකථනයේ Storage සහ Data වැඩිපුර වැය වීම</span></li>
               </ul>
             </div>
-            <div class="cmp pro">
-              <h3>✦ D GO AI සමඟ</h3>
+            <div class="cmp pro reveal d1">
+              <h3>✦ D GO AI</h3>
               <ul>
-                <li><span class="good">✓</span> ඔබ දැනටමත් භාවිතා කරන WhatsApp එක ඇතුළෙම සියලු පහසුකම්</li>
-                <li><span class="good">✓</span> කෙටි විධානයකින් තත්පර කිහිපයකින් අවශ්‍ය සේවාව ලබාගැනීම</li>
-                <li><span class="good">✓</span> අමතර App අවශ්‍ය නොවන නිසා Phone එකට බරක් නැති වීම</li>
+                <li><span class="good">✓</span> <span data-i18n="cmp_n1">ඔබ දැනටමත් භාවිතා කරන WhatsApp එක ඇතුළෙම සියලු පහසුකම්</span></li>
+                <li><span class="good">✓</span> <span data-i18n="cmp_n2">කෙටි විධානයකින් තත්පර කිහිපයකින් අවශ්‍ය සේවාව ලබාගැනීම</span></li>
+                <li><span class="good">✓</span> <span data-i18n="cmp_n3">අමතර App අවශ්‍ය නොවන නිසා Phone එකට බරක් නැති වීම</span></li>
               </ul>
             </div>
           </div>
         </div>
 
         <div class="page-nav-footer">
-          <div><small>ඊළඟ පිටුව</small><b>සජීවී Demo අත්හදා බලන්න</b></div>
+          <div><small data-i18n="next_pg">ඊළඟ පිටුව</small><b data-i18n="p3_t">සජීවී Demo අත්හදා බලන්න</b></div>
           <div class="pn-btns">
-            <a class="btn alt sm" href="#home" data-page="home">← මුල් පිටුව</a>
-            <a class="btn sm" href="#demo" data-page="demo">සජීවී Demo →</a>
+            <a class="btn alt sm" href="#home" data-page="home">← <span data-i18n="nav_home">මුල් පිටුව</span></a>
+            <a class="btn sm" href="#demo" data-page="demo"><span data-i18n="nav_demo">සජීවී Demo</span> →</a>
           </div>
         </div>
       </div>
@@ -1039,27 +1274,27 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   <div class="page-view" id="page-demo" data-view="demo">
     <div class="sub-hero">
       <div class="wrap">
-        <div class="crumb"><a href="#home" data-page="home">මුල් පිටුව</a> / <span>සජීවී Demo</span></div>
-        <h1>D GO AI <span class="shine">සජීවීව අත්හදා බලන්න</span></h1>
-        <p>WhatsApp සංවාදයක් තුළ D GO AI ප්‍රතිචාර දක්වන ආකාරය පහත Simulator එකෙන් සජීවීව පරීක්ෂා කරන්න.</p>
+        <div class="crumb"><a href="#home" data-page="home" data-i18n="nav_home">මුල් පිටුව</a> / <span data-i18n="nav_demo">සජීවී Demo</span></div>
+        <h1>D GO AI <span class="shine" data-i18n="demo_h1">සජීවීව අත්හදා බලන්න</span></h1>
+        <p data-i18n="demo_sub">WhatsApp සංවාදයක් තුළ D GO AI ප්‍රතිචාර දක්වන ආකාරය පහත Simulator එකෙන් සජීවීව පරීක්ෂා කරන්න.</p>
       </div>
     </div>
 
     <section>
       <div class="wrap">
         <div class="split">
-          <div>
+          <div class="reveal">
             <div class="phone">
               <div class="ph">
                 <div class="ph-left">
                   <i>AI</i>
-                  <div>D GO AI<small>● සබැඳිව (Online)</small></div>
+                  <div>D GO AI<small id="netStatus">● සබැඳිව (Online)</small></div>
                 </div>
-                <button type="button" class="replay-btn" id="replayChat" aria-label="සංවාදය මුල සිට පෙන්වන්න">↻ මුල සිට</button>
+                <button type="button" class="replay-btn" id="replayChat" aria-label="සංවාදය මුල සිට පෙන්වන්න">↻ Replay</button>
               </div>
               <div class="msgs" id="msgs" aria-label="සංවාද නිදර්ශනය"></div>
               <div class="cmd-bar" aria-label="ඉක්මන් විධාන">
-                <button type="button" class="cmd-chip" data-cmd="ai">.ai ප්‍රශ්නයක්</button>
+                <button type="button" class="cmd-chip" data-cmd="ai">.ai</button>
                 <button type="button" class="cmd-chip" data-cmd="menu">.menu</button>
                 <button type="button" class="cmd-chip" data-cmd="media">.media</button>
                 <button type="button" class="cmd-chip" data-cmd="help">.help</button>
@@ -1071,32 +1306,32 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
             </div>
           </div>
 
-          <div>
+          <div class="reveal d1">
             <div style="margin-bottom:1.4rem">
-              <div class="kicker">පියවර 3න් ආරම්භ කරන්න</div>
-              <h2>භාවිතය ආරම්භ කිරීම <span class="shine">ඉතා සරලයි.</span></h2>
-              <p class="sub">අපගේ කණ්ඩායම ඔබට අවශ්‍ය මූලික සැකසුම් (Setup) සියල්ල සකසා දෙයි. ඉන්පසු කෙලින්ම WhatsApp හරහා Bot එක භාවිතා කළ හැක.</p>
+              <div class="kicker" data-i18n="step_k">පියවර 3න් ආරම්භ කරන්න</div>
+              <h2><span data-i18n="step_h2_a">භාවිතය ආරම්භ කිරීම</span> <span class="shine" data-i18n="step_h2_b">ඉතා සරලයි.</span></h2>
+              <p class="sub" data-i18n="step_sub">අපගේ කණ්ඩායම ඔබට අවශ්‍ය මූලික සැකසුම් (Setup) සියල්ල සකසා දෙයි. ඉන්පසු කෙලින්ම WhatsApp හරහා Bot එක භාවිතා කළ හැක.</p>
             </div>
             <div class="steps">
               <div class="step">
                 <div class="num">1</div>
                 <div>
-                  <b>අප හා සම්බන්ධ වන්න</b>
-                  <span>WhatsApp හරහා අපට කෙටි පණිවිඩයක් එවා ඔබේ අවශ්‍යතාව දන්වන්න.</span>
+                  <b data-i18n="s1_t">අප හා සම්බන්ධ වන්න</b>
+                  <span data-i18n="s1_d">WhatsApp හරහා අපට කෙටි පණිවිඩයක් එවා ඔබේ අවශ්‍යතාව දන්වන්න.</span>
                 </div>
               </div>
               <div class="step">
                 <div class="num">2</div>
                 <div>
-                  <b>සැකසුම් (Setup) සම්පූර්ණ කරගන්න</b>
-                  <span>ඔබේ ගිණුමට අදාළ මූලික සැකසුම් සියල්ල අපගේ කණ්ඩායම ඉක්මනින්ම සකසා දෙනවා.</span>
+                  <b data-i18n="s2_t">සැකසුම් (Setup) සම්පූර්ණ කරගන්න</b>
+                  <span data-i18n="s2_d">ඔබේ ගිණුමට අදාළ මූලික සැකසුම් සියල්ල අපගේ කණ්ඩායම ඉක්මනින්ම සකසා දෙනවා.</span>
                 </div>
               </div>
               <div class="step">
                 <div class="num">3</div>
                 <div>
-                  <b>WhatsApp හරහා භාවිතා කරන්න</b>
-                  <span>සැකසුම අවසන් වූ සැණින්, ලබාදෙන සරල උපදෙස් අනුව ඕනෑම වෙලාවක AI සහාය ලබාගන්න.</span>
+                  <b data-i18n="s3_t">WhatsApp හරහා භාවිතා කරන්න</b>
+                  <span data-i18n="s3_d">සැකසුම අවසන් වූ සැණින්, ලබාදෙන සරල උපදෙස් අනුව ඕනෑම වෙලාවක AI සහාය ලබාගන්න.</span>
                 </div>
               </div>
             </div>
@@ -1105,43 +1340,43 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
 
         <!-- Use Cases -->
         <div class="use-grid">
-          <div class="use-card">
-            <span class="use-tag">එදිනෙදා භාවිතයට</span>
-            <h3>සාමාන්‍ය පරිශීලකයන්ට</h3>
-            <p style="font-size:.86rem;color:var(--muted);margin:0">වෙනම වෙබ් අඩවි හෝ App වලට යන්නේ නැතුව WhatsApp එකෙන්ම තොරතුරු ලබාගන්න.</p>
+          <div class="use-card reveal">
+            <span class="use-tag" data-i18n="u1_tag">එදිනෙදා භාවිතයට</span>
+            <h3 data-i18n="u1_t">සාමාන්‍ය පරිශීලකයන්ට</h3>
+            <p style="font-size:.86rem;color:var(--muted);margin:0" data-i18n="u1_d">වෙනම වෙබ් අඩවි හෝ App වලට යන්නේ නැතුව WhatsApp එකෙන්ම තොරතුරු ලබාගන්න.</p>
             <ul class="use-list">
-              <li>ඕනෑම ප්‍රශ්නයකට තත්පරයෙන් පිළිතුරු</li>
-              <li>මාධ්‍ය සහ ප්‍රයෝජනවත් මෙවලම්</li>
-              <li>සරල සිංහල සහ ඉංග්‍රීසි භාවිතය</li>
+              <li data-i18n="u1_l1">ඕනෑම ප්‍රශ්නයකට තත්පරයෙන් පිළිතුරු</li>
+              <li data-i18n="u1_l2">මාධ්‍ය සහ ප්‍රයෝජනවත් මෙවලම්</li>
+              <li data-i18n="u1_l3">සරල සිංහල සහ ඉංග්‍රීසි භාවිතය</li>
             </ul>
           </div>
-          <div class="use-card">
-            <span class="use-tag">ව්‍යාපාර සහ නිර්මාණකරුවන්ට</span>
+          <div class="use-card reveal d1">
+            <span class="use-tag" data-i18n="u2_tag">ව්‍යාපාර සහ නිර්මාණකරුවන්ට</span>
             <h3>Business & Creators</h3>
-            <p style="font-size:.86rem;color:var(--muted);margin:0">ඔබේ වැඩ කටයුතු වේගවත් කරගැනීමට සහ අලුත් අදහස් ලබාගැනීමට කදිම සහායකයෙක්.</p>
+            <p style="font-size:.86rem;color:var(--muted);margin:0" data-i18n="u2_d">ඔබේ වැඩ කටයුතු වේගවත් කරගැනීමට සහ අලුත් අදහස් ලබාගැනීමට කදිම සහායකයෙක්.</p>
             <ul class="use-list">
-              <li>පෝස්ට් සහ වීඩියෝ සඳහා අදහස්</li>
-              <li>පණිවිඩ කෙටුම්පත් ඉක්මනින් සකසා ගැනීම</li>
-              <li>24/7 නොනවතින සේවාව</li>
+              <li data-i18n="u2_l1">පෝස්ට් සහ වීඩියෝ සඳහා අදහස්</li>
+              <li data-i18n="u2_l2">පණිවිඩ කෙටුම්පත් ඉක්මනින් සකසා ගැනීම</li>
+              <li data-i18n="u2_l3">24/7 නොනවතින සේවාව</li>
             </ul>
           </div>
-          <div class="use-card">
-            <span class="use-tag">අධ්‍යාපන කටයුතු සඳහා</span>
-            <h3>ඉගෙන ගන්නා අයට</h3>
-            <p style="font-size:.86rem;color:var(--muted);margin:0">අමාරු විෂය කරුණු සරලව තේරුම් ගැනීමට සහ තොරතුරු සෙවීමට පහසු මඟක්.</p>
+          <div class="use-card reveal d2">
+            <span class="use-tag" data-i18n="u3_tag">අධ්‍යාපන කටයුතු සඳහා</span>
+            <h3 data-i18n="u3_t">ඉගෙන ගන්නා අයට</h3>
+            <p style="font-size:.86rem;color:var(--muted);margin:0" data-i18n="u3_d">අමාරු විෂය කරුණු සරලව තේරුම් ගැනීමට සහ තොරතුරු සෙවීමට පහසු මඟක්.</p>
             <ul class="use-list">
-              <li>කරුණු සරලව පැහැදිලි කරගැනීම</li>
-              <li>සටහන් සහ සාරාංශ සකසා ගැනීම</li>
-              <li>ඕනෑම වෙලාවක ඉක්මන් උදව්</li>
+              <li data-i18n="u3_l1">කරුණු සරලව පැහැදිලි කරගැනීම</li>
+              <li data-i18n="u3_l2">සටහන් සහ සාරාංශ සකසා ගැනීම</li>
+              <li data-i18n="u3_l3">ඕනෑම වෙලාවක ඉක්මන් උදව්</li>
             </ul>
           </div>
         </div>
 
         <div class="page-nav-footer">
-          <div><small>ඊළඟ පිටුව</small><b>සරල මිල ගණන් සහ Calculator</b></div>
+          <div><small data-i18n="next_pg">ඊළඟ පිටුව</small><b data-i18n="p4_t">සරල මිල ගණන් සහ Calculator</b></div>
           <div class="pn-btns">
-            <a class="btn alt sm" href="#features" data-page="features">← විශේෂාංග</a>
-            <a class="btn sm" href="#pricing" data-page="pricing">මිල ගණන් →</a>
+            <a class="btn alt sm" href="#features" data-page="features">← <span data-i18n="nav_features">විශේෂාංග</span></a>
+            <a class="btn sm" href="#pricing" data-page="pricing"><span data-i18n="nav_pricing">මිල ගණන්</span> →</a>
           </div>
         </div>
       </div>
@@ -1149,78 +1384,81 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   </div>
 
   <!-- =========================================================
-       PAGE 4: PRICING & CALCULATOR (මිල ගණන්)
+       PAGE 4: PRICING & CALCULATOR (මිල ගණන්) — Print Ready (Ctrl+P)
   ========================================================== -->
   <div class="page-view" id="page-pricing" data-view="pricing">
     <div class="sub-hero">
       <div class="wrap">
-        <div class="crumb"><a href="#home" data-page="home">මුල් පිටුව</a> / <span>මිල ගණන්</span></div>
-        <h1>සාධාරණ, <span class="shine">පැහැදිලි මිල ගණන්</span></h1>
-        <p>සැඟවුණු ගාස්තු කිසිවක් නැත. ඔබට ගැළපෙන කාලසීමාව තෝරා මුළු වියදම පහතින් ගණන් බලන්න.</p>
+        <div class="crumb"><a href="#home" data-page="home" data-i18n="nav_home">මුල් පිටුව</a> / <span data-i18n="nav_pricing">මිල ගණන්</span></div>
+        <h1><span data-i18n="pr_h1_a">සාධාරණ,</span> <span class="shine" data-i18n="pr_h1_b">පැහැදිලි මිල ගණන්</span></h1>
+        <p data-i18n="pr_sub">සැඟවුණු ගාස්තු කිසිවක් නැත. ඔබට ගැළපෙන කාලසීමාව තෝරා මුළු වියදම පහතින් ගණන් බලන්න.</p>
+        <div style="margin-top:1rem" class="no-print">
+          <button type="button" class="btn alt sm" id="printPriceBtn">🖨️ <span data-i18n="print_btn">මිල සටහන Print කරන්න (Ctrl+P)</span></button>
+        </div>
       </div>
     </div>
 
     <section>
       <div class="wrap">
         <div class="price-wrap">
-          <article class="price">
+          <article class="price reveal">
             <div>
-              <h3>පළමු වරට Setup කිරීම</h3>
-              <div class="amount">රු. 2,000 <small>/ එක් වරක් පමණි</small></div>
-              <p style="color:var(--muted);font-size:.88rem;margin:0">ඔබේ WhatsApp ගිණුම සඳහා පද්ධතිය සම්පූර්ණයෙන්ම සකසා දීම.</p>
+              <h3 data-i18n="pr1_t">පළමු වරට Setup කිරීම</h3>
+              <div class="amount"><span data-i18n="rs">රු.</span> 2,000 <small data-i18n="pr1_u">/ එක් වරක් පමණි</small></div>
+              <p style="color:var(--muted);font-size:.88rem;margin:0" data-i18n="pr1_d">ඔබේ WhatsApp ගිණුම සඳහා පද්ධතිය සම්පූර්ණයෙන්ම සකසා දීම.</p>
               <ul class="price-list">
-                <li>සම්පූර්ණ මූලික පද්ධති සැකසුම</li>
-                <li>අපගේ කණ්ඩායමේ සෘජු තාක්ෂණික සහාය</li>
-                <li>භාවිතා කරන ආකාරය පිළිබඳ පැහැදිලි උපදෙස්</li>
+                <li data-i18n="pr1_l1">සම්පූර්ණ මූලික පද්ධති සැකසුම</li>
+                <li data-i18n="pr1_l2">අපගේ කණ්ඩායමේ සෘජු තාක්ෂණික සහාය</li>
+                <li data-i18n="pr1_l3">භාවිතා කරන ආකාරය පිළිබඳ පැහැදිලි උපදෙස්</li>
               </ul>
             </div>
-            <a class="btn alt" href="#contact" data-page="contact">Setup ගැන විමසන්න</a>
+            <a class="btn alt" href="#contact" data-page="contact" data-i18n="pr1_btn">Setup ගැන විමසන්න</a>
           </article>
 
-          <article class="price primary">
+          <article class="price primary reveal d1">
             <div>
-              <h3>මාසික සේවා ගාස්තුව</h3>
-              <div class="amount">රු. 500 <small>/ මාසයකට</small></div>
-              <p style="color:var(--muted);font-size:.88rem;margin:0">සේවාව අඛණ්ඩව සහ වේගවත්ව පවත්වාගෙන යාම සඳහා.</p>
+              <h3 data-i18n="pr2_t">මාසික සේවා ගාස්තුව</h3>
+              <div class="amount"><span data-i18n="rs">රු.</span> 500 <small data-i18n="pr2_u">/ මාසයකට</small></div>
+              <p style="color:var(--muted);font-size:.88rem;margin:0" data-i18n="pr2_d">සේවාව අඛණ්ඩව සහ වේගවත්ව පවත්වාගෙන යාම සඳහා.</p>
               <ul class="price-list">
-                <li>24/7 නොනවතින AI සහාය සහ විධාන</li>
-                <li>මාධ්‍ය සහ එදිනෙදා මෙවලම් භාවිතය</li>
-                <li>නව විශේෂාංග සහ පද්ධති යාවත්කාලීන කිරීම්</li>
+                <li data-i18n="pr2_l1">24/7 නොනවතින AI සහාය සහ විධාන</li>
+                <li data-i18n="pr2_l2">මාධ්‍ය සහ එදිනෙදා මෙවලම් භාවිතය</li>
+                <li data-i18n="pr2_l3">නව විශේෂාංග සහ පද්ධති යාවත්කාලීන කිරීම්</li>
               </ul>
             </div>
-            <a class="btn" href="#contact" data-page="contact">දැන්ම සම්බන්ධ වන්න</a>
+            <a class="btn" href="#contact" data-page="contact" data-i18n="cta_contact">දැන්ම සම්බන්ධ වන්න</a>
           </article>
         </div>
 
         <!-- Smart Calculator -->
-        <div class="calc">
+        <div class="calc reveal">
           <div>
-            <h3>ඔබේ මුළු වියදම කලින්ම ගණන් බලන්න</h3>
-            <p>සේවාව භාවිතා කිරීමට බලාපොරොත්තු වන මාස ගණන තෝරන්න.</p>
-            <div class="presets" aria-label="ඉක්මන් මාස තේරීම්">
-              <button type="button" class="preset" data-m="1">මාස 1</button>
-              <button type="button" class="preset active" data-m="3">මාස 3</button>
-              <button type="button" class="preset" data-m="6">මාස 6</button>
-              <button type="button" class="preset" data-m="12">මාස 12</button>
+            <h3 data-i18n="calc_t">ඔබේ මුළු වියදම කලින්ම ගණන් බලන්න</h3>
+            <p data-i18n="calc_d">සේවාව භාවිතා කිරීමට බලාපොරොත්තු වන මාස ගණන තෝරන්න.</p>
+            <div class="presets no-print" aria-label="ඉක්මන් මාස තේරීම්">
+              <button type="button" class="preset" data-m="1">1M</button>
+              <button type="button" class="preset active" data-m="3">3M</button>
+              <button type="button" class="preset" data-m="6">6M</button>
+              <button type="button" class="preset" data-m="12">12M</button>
             </div>
-            <input type="range" id="months" min="1" max="12" value="3" aria-label="මාස ගණන">
+            <input type="range" class="no-print" id="months" min="1" max="12" value="3" aria-label="මාස ගණන">
             <div style="font-size:.88rem;color:var(--muted);margin-top:.3rem">
-              තෝරාගත් කාලය: <b id="mv" style="color:var(--text)">මාස 3</b> (Setup රු. 2,000 + මාසික රු. <span id="subMonthly">1,500</span>)
+              <span data-i18n="calc_sel">තෝරාගත් කාලය:</span> <b id="mv" style="color:var(--text)">මාස 3</b> (Setup 2,000 + <span id="subMonthly">1,500</span>)
             </div>
           </div>
           <div class="tot">
-            <span>මුළු මුදල (Setup + මාසික ගාස්තුව)</span>
+            <span data-i18n="calc_tot_lbl">මුළු මුදල (Setup + මාසික ගාස්තුව)</span>
             <b id="total">රු. 3,500</b>
             <div class="daily-badge" id="dailyCost">මාසික ගාස්තුව දිනකට රු. 17ක් පමණි!</div>
-            <a class="btn" id="waPlanBtn" href="https://wa.me/94765495574" target="_blank" rel="noopener">මෙම සැලැස්ම WhatsApp හරහා ඉල්ලන්න</a>
+            <a class="btn" id="waPlanBtn" href="https://wa.me/94765495574" target="_blank" rel="noopener" data-i18n="calc_btn">මෙම සැලැස්ම ඉල්ලන්න</a>
           </div>
         </div>
 
         <div class="page-nav-footer">
-          <div><small>ඊළඟ පිටුව</small><b>තොරතුරු සහ නිතර අසන ප්‍රශ්න (FAQ)</b></div>
+          <div><small data-i18n="next_pg">ඊළඟ පිටුව</small><b data-i18n="p5_t">තොරතුරු සහ නිතර අසන ප්‍රශ්න (FAQ)</b></div>
           <div class="pn-btns">
-            <a class="btn alt sm" href="#demo" data-page="demo">← සජීවී Demo</a>
-            <a class="btn sm" href="#faq" data-page="faq">තොරතුරු & FAQ →</a>
+            <a class="btn alt sm" href="#demo" data-page="demo">← <span data-i18n="nav_demo">සජීවී Demo</span></a>
+            <a class="btn sm" href="#faq" data-page="faq"><span data-i18n="nav_faq">තොරතුරු & FAQ</span> →</a>
           </div>
         </div>
       </div>
@@ -1233,9 +1471,9 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   <div class="page-view" id="page-faq" data-view="faq">
     <div class="sub-hero">
       <div class="wrap">
-        <div class="crumb"><a href="#home" data-page="home">මුල් පිටුව</a> / <span>තොරතුරු & FAQ</span></div>
-        <h1>ඔබ දැනගත යුතු <span class="shine">සියලුම තොරතුරු</span></h1>
-        <p>D GO AI පද්ධතිය ක්‍රියාත්මක වන ආකාරය සහ නිතර අසන ප්‍රශ්නවලට පැහැදිලි පිළිතුරු.</p>
+        <div class="crumb"><a href="#home" data-page="home" data-i18n="nav_home">මුල් පිටුව</a> / <span data-i18n="nav_faq">තොරතුරු & FAQ</span></div>
+        <h1><span data-i18n="faq_h1_a">ඔබ දැනගත යුතු</span> <span class="shine" data-i18n="faq_h1_b">සියලුම තොරතුරු</span></h1>
+        <p data-i18n="faq_sub">D GO AI පද්ධතිය ක්‍රියාත්මක වන ආකාරය සහ නිතර අසන ප්‍රශ්නවලට පැහැදිලි පිළිතුරු.</p>
       </div>
     </div>
 
@@ -1246,37 +1484,37 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
         </div>
 
         <div class="faq" id="faqList">
-          <details open>
-            <summary>D GO AI සකසා ගැනීමට (Setup) කොපමණ මුදලක් අය වේද?</summary>
-            <p>පළමු වරට පද්ධතිය සකසා දීම (Setup) සඳහා එක් වරක් පමණක් රු. 2,000ක් සහ ඉන්පසු සේවාව අඛණ්ඩව පවත්වාගෙන යාමට මාසිකව රු. 500ක් අය කෙරේ.</p>
+          <details class="reveal" open>
+            <summary data-i18n="q1">D GO AI සකසා ගැනීමට (Setup) කොපමණ මුදලක් අය වේද?</summary>
+            <p data-i18n="a1">පළමු වරට පද්ධතිය සකසා දීම (Setup) සඳහා එක් වරක් පමණක් රු. 2,000ක් සහ ඉන්පසු සේවාව අඛණ්ඩව පවත්වාගෙන යාමට මාසිකව රු. 500ක් අය කෙරේ.</p>
           </details>
-          <details>
-            <summary>මම කොහොමද මේ සේවාව සකසා ගන්නේ?</summary>
-            <p>හරිම පහසුයි! 'සම්බන්ධ වන්න' පිටුවට ගොස් හෝ WhatsApp බොත්තම ඔබා අපට පණිවිඩයක් එවන්න. අපගේ කණ්ඩායම සම්පූර්ණ Setup ක්‍රියාවලියට ඔබට පියවරෙන් පියවර උදව් කරනවා.</p>
+          <details class="reveal">
+            <summary data-i18n="q2">මම කොහොමද මේ සේවාව සකසා ගන්නේ?</summary>
+            <p data-i18n="a2">හරිම පහසුයි! 'සම්බන්ධ වන්න' පිටුවට ගොස් හෝ WhatsApp බොත්තම ඔබා අපට පණිවිඩයක් එවන්න. අපගේ කණ්ඩායම සම්පූර්ණ Setup ක්‍රියාවලියට ඔබට පියවරෙන් පියවර උදව් කරනවා.</p>
           </details>
-          <details>
-            <summary>මේ වෙබ් අඩවිය ඇතුළෙමද Bot එක වැඩ කරන්නේ?</summary>
-            <p>නැහැ. මෙම වෙබ් අඩවිය D GO AI සේවාව ගැන විස්තර දැනගැනීමට සහ Demo එක අත්හදා බැලීමට පමණයි. ඔබ සේවාව ලබාගත් පසු Bot එක කෙලින්ම ක්‍රියාත්මක වන්නේ ඔබේ WhatsApp ගිණුම හරහායි.</p>
+          <details class="reveal">
+            <summary data-i18n="q3">මේ වෙබ් අඩවිය ඇතුළෙමද Bot එක වැඩ කරන්නේ?</summary>
+            <p data-i18n="a3">නැහැ. මෙම වෙබ් අඩවිය D GO AI සේවාව ගැන විස්තර දැනගැනීමට සහ Demo එක අත්හදා බැලීමට පමණයි. ඔබ සේවාව ලබාගත් පසු Bot එක කෙලින්ම ක්‍රියාත්මක වන්නේ ඔබේ WhatsApp ගිණුම හරහායි.</p>
           </details>
-          <details>
-            <summary>Bot එකෙන් කරන්න පුළුවන් සියලුම දේවල් මොනවාද?</summary>
-            <p>AI ප්‍රශ්න-පිළිතුරු, සරල විධාන (Commands) සහ මාධ්‍ය මෙවලම් ඇතුළු පහසුකම් රැසක් තිබෙනවා. ඔබ තෝරාගන්නා සැකසුම අනුව ලැබෙන සම්පූර්ණ විධාන ලැයිස්තුව දැනගන්න අපට WhatsApp පණිවිඩයක් එවන්න.</p>
+          <details class="reveal">
+            <summary data-i18n="q4">Bot එකෙන් කරන්න පුළුවන් සියලුම දේවල් මොනවාද?</summary>
+            <p data-i18n="a4">AI ප්‍රශ්න-පිළිතුරු, සරල විධාන (Commands) සහ මාධ්‍ය මෙවලම් ඇතුළු පහසුකම් රැසක් තිබෙනවා. ඔබ තෝරාගන්නා සැකසුම අනුව ලැබෙන සම්පූර්ණ විධාන ලැයිස්තුව දැනගන්න අපට WhatsApp පණිවිඩයක් එවන්න.</p>
           </details>
-          <details>
-            <summary>මගේ දුරකථනයට අමතර App එකක් Install කරන්න ඕනද?</summary>
-            <p>අවශ්‍ය නැහැ! ඔබ දැනටමත් භාවිතා කරන සාමාන්‍ය WhatsApp හෝ WhatsApp Business App එක හරහාම මේ සියලුම පහසුකම් භාවිතා කරන්න පුළුවන්.</p>
+          <details class="reveal">
+            <summary data-i18n="q5">මගේ දුරකථනයට අමතර App එකක් Install කරන්න ඕනද?</summary>
+            <p data-i18n="a5">අවශ්‍ය නැහැ! ඔබ දැනටමත් භාවිතා කරන සාමාන්‍ය WhatsApp හෝ WhatsApp Business App එක හරහාම මේ සියලුම පහසුකම් භාවිතා කරන්න පුළුවන්.</p>
           </details>
-          <details>
-            <summary>හදිසි උදව්වක් හෝ ගැටලුවක් ආවොත් මොකද කරන්නේ?</summary>
-            <p>ඕනෑම වෙලාවක WhatsApp හරහා අපගේ සහාය කණ්ඩායමට කෙලින්ම පණිවිඩයක් එවන්න. අපි ඉක්මනින්ම ඔබට උදව් කරනවා.</p>
+          <details class="reveal">
+            <summary data-i18n="q6">හදිසි උදව්වක් හෝ ගැටලුවක් ආවොත් මොකද කරන්නේ?</summary>
+            <p data-i18n="a6">ඕනෑම වෙලාවක WhatsApp හරහා අපගේ සහාය කණ්ඩායමට කෙලින්ම පණිවිඩයක් එවන්න. අපි ඉක්මනින්ම ඔබට උදව් කරනවා.</p>
           </details>
         </div>
 
         <div class="page-nav-footer">
-          <div><small>අවසන් පිටුව</small><b>අදම D GO AI සමඟ සම්බන්ධ වන්න</b></div>
+          <div><small data-i18n="next_pg">ඊළඟ පිටුව</small><b data-i18n="cnt_h1">අදම D GO AI සමඟ සම්බන්ධ වන්න</b></div>
           <div class="pn-btns">
-            <a class="btn alt sm" href="#pricing" data-page="pricing">← මිල ගණන්</a>
-            <a class="btn sm" href="#contact" data-page="contact">සම්බන්ධ වන්න →</a>
+            <a class="btn alt sm" href="#pricing" data-page="pricing">← <span data-i18n="nav_pricing">මිල ගණන්</span></a>
+            <a class="btn sm" href="#contact" data-page="contact"><span data-i18n="nav_contact">සම්බන්ධ වන්න</span> →</a>
           </div>
         </div>
       </div>
@@ -1284,45 +1522,47 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   </div>
 
   <!-- =========================================================
-       PAGE 6: CONTACT & QUICK INQUIRY (සම්බන්ධ වන්න)
+       PAGE 6: CONTACT & VALIDATED INQUIRY + SHARE (සම්බන්ධ වන්න)
   ========================================================== -->
   <div class="page-view" id="page-contact" data-view="contact">
     <div class="sub-hero">
       <div class="wrap">
-        <div class="crumb"><a href="#home" data-page="home">මුල් පිටුව</a> / <span>සම්බන්ධ වන්න</span></div>
-        <h1>ඔබේ <span class="shine">D GO AI</span> අත්දැකීම අරඹන්න</h1>
-        <p>වැඩි විස්තර දැනගැනීමට සහ සේවාව සකසා ගැනීමට WhatsApp හරහා අප හා සම්බන්ධ වන්න.</p>
+        <div class="crumb"><a href="#home" data-page="home" data-i18n="nav_home">මුල් පිටුව</a> / <span data-i18n="nav_contact">සම්බන්ධ වන්න</span></div>
+        <h1><span data-i18n="cnt_h1_a">ඔබේ</span> <span class="shine">D GO AI</span> <span data-i18n="cnt_h1_b">අත්දැකීම අරඹන්න</span></h1>
+        <p data-i18n="cnt_sub">වැඩි විස්තර දැනගැනීමට සහ සේවාව සකසා ගැනීමට WhatsApp හරහා අප හා සම්බන්ධ වන්න.</p>
       </div>
     </div>
 
     <section>
       <div class="wrap">
         <div class="contact-grid">
-          <div class="contact-box">
-            <div class="kicker">සෘජු සම්බන්ධතාව</div>
-            <h2 style="font-size:1.75rem">WhatsApp හරහා අමතන්න</h2>
-            <p style="color:var(--muted);font-size:.9rem">පහත අංකයට කෙලින්ම WhatsApp පණිවිඩයක් එවීමෙන් ඉක්මනින්ම සේවාව සකසා ගත හැක.</p>
+          <div class="contact-box reveal">
+            <div class="kicker" data-i18n="cnt_k1">සෘජු සම්බන්ධතාව</div>
+            <h2 style="font-size:1.75rem" data-i18n="cnt_b1_t">WhatsApp හරහා අමතන්න</h2>
+            <p style="color:var(--muted);font-size:.9rem" data-i18n="cnt_b1_d">පහත අංකයට කෙලින්ම WhatsApp පණිවිඩයක් එවීමෙන් ඉක්මනින්ම සේවාව සකසා ගත හැක.</p>
             <div class="contact-number">+94 76 549 5574</div>
             <div class="actions" style="margin-top:1.2rem">
-              <a class="btn" href="https://wa.me/94765495574?text=%E0%B6%86%E0%B6%BA%E0%B7%94%E0%B6%B6%E0%B7%9D%E0%B7%80%E0%B6%B1%E0%B7%8A%20D%20GO%20AI%20%E0%B7%83%E0%B7%9A%E0%B7%80%E0%B7%8F%E0%B7%80%20%E0%B6%B4%E0%B7%92%E0%B7%85%E0%B7%92%E0%B6%B6%E0%B6%B3%20%E0%B7%80%E0%B7%92%E0%B7%83%E0%B7%8A%E0%B6%AD%E0%B6%BB%20%E0%B6%AF%E0%B7%90%E0%B6%B1%E0%B6%9C%E0%B7%90%E0%B6%B1%E0%B7%93%E0%B6%B8%E0%B6%A7%20%E0%B6%9A%E0%B7%90%E0%B6%B8%E0%B6%AD%E0%B7%92%E0%B6%BA%E0%B7%92." target="_blank" rel="noopener">WhatsApp විවෘත කරන්න</a>
-              <button class="btn alt" type="button" id="copyNumber">අංකය පිටපත් කරන්න</button>
+              <a class="btn" href="https://wa.me/94765495574?text=%E0%B6%86%E0%B6%BA%E0%B7%94%E0%B6%B6%E0%B7%9D%E0%B7%80%E0%B6%B1%E0%B7%8A%20D%20GO%20AI%20%E0%B7%83%E0%B7%9A%E0%B7%80%E0%B7%8F%E0%B7%80%20%E0%B6%B4%E0%B7%92%E0%B7%85%E0%B7%92%E0%B6%B6%E0%B6%B3%20%E0%B7%80%E0%B7%92%E0%B7%83%E0%B7%8A%E0%B6%AD%E0%B6%BB%20%E0%B6%AF%E0%B7%90%E0%B6%B1%E0%B6%9C%E0%B7%90%E0%B6%B1%E0%B7%93%E0%B6%B8%E0%B6%A7%20%E0%B6%9A%E0%B7%90%E0%B6%B8%E0%B6%AD%E0%B7%92%E0%B6%BA%E0%B7%92." target="_blank" rel="noopener" data-i18n="wa_open">WhatsApp විවෘත කරන්න</a>
+              <button class="btn alt" type="button" id="copyNumber" data-i18n="copy_btn">අංකය පිටපත් කරන්න</button>
+              <button class="btn alt" type="button" id="shareBtn" data-i18n="share_btn">📤 Share කරන්න</button>
             </div>
             <div style="margin-top:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)">
-              <strong style="color:var(--green);display:block;margin-bottom:.25rem">● සේවා තත්ත්වය: සක්‍රීයයි</strong>
-              මූලික Setup ගාස්තුව: රු. 2,000 | මාසික ගාස්තුව: රු. 500
+              <strong style="color:var(--green);display:block;margin-bottom:.25rem" data-i18n="srv_status">● සේවා තත්ත්වය: සක්‍රීයයි</strong>
+              <span data-i18n="srv_fees">මූලික Setup ගාස්තුව: රු. 2,000 | මාසික ගාස්තුව: රු. 500</span>
             </div>
           </div>
 
-          <div class="form-box">
-            <div class="kicker">ක්ෂණික පණිවිඩ සකසනය</div>
-            <h2 style="font-size:1.75rem">පණිවිඩයක් සකසා යවන්න</h2>
-            <form id="waInquiryForm">
-              <div class="field">
-                <label for="inqName">ඔබේ නම (අත්‍යවශ්‍ය නොවේ)</label>
-                <input type="text" id="inqName" placeholder="උදා: කසුන් පෙරේරා">
+          <div class="form-box reveal d1">
+            <div class="kicker" data-i18n="cnt_k2">ක්ෂණික පණිවිඩ සකසනය</div>
+            <h2 style="font-size:1.75rem" data-i18n="cnt_b2_t">පණිවිඩයක් සකසා යවන්න</h2>
+            <form id="waInquiryForm" novalidate>
+              <div class="field" id="fldName">
+                <label for="inqName" data-i18n="lbl_name">ඔබේ නම *</label>
+                <input type="text" id="inqName" placeholder="උදා: කසුන් පෙරේරා" required>
+                <span class="err-msg" id="errName" data-i18n="err_name">කරුණාකර ඔබේ නම ඇතුළත් කරන්න.</span>
               </div>
               <div class="field">
-                <label for="inqType">ඔබේ අවශ්‍යතාව තෝරන්න</label>
+                <label for="inqType" data-i18n="lbl_type">ඔබේ අවශ්‍යතාව තෝරන්න</label>
                 <select id="inqType">
                   <option value="නව D GO AI Setup එකක් ලබාගැනීමට">නව D GO AI Setup එකක් ලබාගැනීමට</option>
                   <option value="සේවාවේ විශේෂාංග සහ විධාන ගැන විමසීමට">සේවාවේ විශේෂාංග සහ විධාන ගැන විමසීමට</option>
@@ -1330,20 +1570,21 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
                   <option value="තාක්ෂණික සහාය ලබාගැනීමට">තාක්ෂණික සහාය ලබාගැනීමට</option>
                 </select>
               </div>
-              <div class="field">
-                <label for="inqNote">අමතර විස්තර (ඇත්නම්)</label>
-                <input type="text" id="inqNote" placeholder="ඔබට දැනගැනීමට අවශ්‍ය දෙයක් තිබේ නම් ලියන්න...">
+              <div class="field" id="fldNote">
+                <label for="inqNote" data-i18n="lbl_note">පණිවිඩය / විස්තර *</label>
+                <input type="text" id="inqNote" placeholder="ඔබට දැනගැනීමට අවශ්‍ය දේ කෙටියෙන් ලියන්න..." required>
+                <span class="err-msg" id="errNote" data-i18n="err_note">කරුණාකර කෙටි පණිවිඩයක් හෝ විස්තරයක් ලියන්න.</span>
               </div>
-              <button type="submit" class="btn" style="width:100%">WhatsApp හරහා යවන්න ➤</button>
+              <button type="submit" class="btn" style="width:100%" data-i18n="form_submit">WhatsApp හරහා යවන්න ➤</button>
             </form>
           </div>
         </div>
 
         <div class="page-nav-footer">
-          <div><small>ආපසු</small><b>මුල් පිටුව වෙත යන්න</b></div>
+          <div><small data-i18n="back_lbl">ආපසු</small><b data-i18n="back_home">මුල් පිටුව වෙත යන්න</b></div>
           <div class="pn-btns">
-            <a class="btn alt sm" href="#faq" data-page="faq">← තොරතුරු & FAQ</a>
-            <a class="btn sm" href="#home" data-page="home">මුල් පිටුව →</a>
+            <a class="btn alt sm" href="#faq" data-page="faq">← <span data-i18n="nav_faq">තොරතුරු & FAQ</span></a>
+            <a class="btn sm" href="#home" data-page="home"><span data-i18n="nav_home">මුල් පිටුව</span> →</a>
           </div>
         </div>
       </div>
@@ -1354,16 +1595,63 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
 
 <footer>
   <div class="wrap foot">
-    <span>© <span id="year"></span> D GO AI. සියලුම හිමිකම් ඇවිරිණි.</span>
+    <span>© <span id="year"></span> D GO AI. <span data-i18n="rights">සියලුම හිමිකම් ඇවිරිණි.</span></span>
     <span>POWERED BY D GO AI ENGINE</span>
   </div>
 </footer>
 
-<button class="top-btn" id="topBtn" type="button" aria-label="පිටුවේ ඉහළට යන්න">↑</button>
+<!-- ⭕ Circular Scroll Progress Ring Back-to-Top Button -->
+<button class="top-ring-btn" id="topBtn" type="button" aria-label="පිටුවේ ඉහළට යන්න">
+  <svg viewBox="0 0 46 46" aria-hidden="true">
+    <circle class="ring-bg" cx="23" cy="23" r="20"></circle>
+    <circle class="ring-fg" id="topRingFg" cx="23" cy="23" r="20"></circle>
+  </svg>
+  <span>↑</span>
+</button>
+
+<!-- Floating WhatsApp Button -->
 <a class="float-wa" href="https://wa.me/94765495574?text=%E0%B6%86%E0%B6%BA%E0%B7%94%E0%B6%B6%E0%B7%9D%E0%B7%80%E0%B6%B1%E0%B7%8A%20D%20GO%20AI%20%E0%B6%9C%E0%B7%90%E0%B6%B1%20%E0%B7%80%E0%B7%92%E0%B7%83%E0%B7%8A%E0%B6%AD%E0%B6%BB%20%E0%B6%AF%E0%B7%90%E0%B6%B1%E0%B6%9C%E0%B6%B1%E0%B7%8A%E0%B6%B1%20%E0%B6%B4%E0%B7%94%E0%B7%85%E0%B7%94%E0%B7%80%E0%B6%B1%E0%B7%8A%E0%B6%AF%3F" target="_blank" rel="noopener" aria-label="WhatsApp හරහා අමතන්න">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.8-4.6-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.3.1.8-.1 1.2Z"/></svg>
 </a>
-<div class="toast" id="toast" role="status" aria-live="polite">දුරකථන අංකය පිටපත් කළා!</div>
+
+<!-- 📱 Mobile Sticky Bottom CTA Bar -->
+<div class="mobile-sticky-cta" id="mobileStickyCta" aria-label="Mobile Quick Actions">
+  <a class="btn" href="#pricing" data-page="pricing" data-i18n="sticky_start">දැන්ම ආරම්භ කරන්න</a>
+  <a class="btn alt" href="https://wa.me/94765495574" target="_blank" rel="noopener">WhatsApp</a>
+</div>
+
+<!-- ⌨️ Ctrl+K Global Search Modal -->
+<div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Global Search">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>🔍</span>
+      <input type="search" id="globalSearchInput" placeholder="පිටු, විශේෂාංග, විධාන (.ai, .menu) හෝ ප්‍රශ්න සොයන්න..." autocomplete="off">
+      <button type="button" class="modal-close" id="closeSearchModal">ESC</button>
+    </div>
+    <div class="search-results" id="globalSearchResults"></div>
+  </div>
+</div>
+
+<!-- 📲 PWA Install Guide Modal -->
+<div class="modal-backdrop" id="pwaModal" role="dialog" aria-modal="true" aria-label="Install D GO AI App">
+  <div class="modal-card" style="padding:1.6rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">
+      <strong style="font-size:1.1rem;color:var(--green)">📲 D GO AI App ලෙස Install කරන්න</strong>
+      <button type="button" class="modal-close" id="closePwaModal">✕</button>
+    </div>
+    <p style="font-size:.88rem;color:var(--muted);margin:0 0 1rem" data-i18n="pwa_desc">මෙම වෙබ් අඩවිය ඔබේ දුරකථනයේ හෝ පරිගණකයේ App එකක් ලෙස Home Screen එකට එක් කරගත හැක:</p>
+    <div style="display:grid;gap:.65rem;font-size:.84rem;background:#ffffff07;padding:1rem;border-radius:1rem;border:1px solid var(--line)">
+      <div><strong style="color:var(--green)">• Android (Chrome):</strong> ඉහළ දකුණු කෙළවරේ <b>⋮ (Menu)</b> ඔබා <b>"Add to Home screen"</b> හෝ <b>"Install app"</b> තෝරන්න.</div>
+      <div><strong style="color:var(--gold)">• iPhone / iPad (Safari):</strong> පහළ ඇති <b>Share (□↑)</b> බොත්තම ඔබා <b>"Add to Home Screen"</b> තෝරන්න.</div>
+      <div><strong style="color:var(--cyan)">• Desktop (Chrome / Edge):</strong> Address Bar එකේ දකුණු කෙළවරේ ඇති <b>Install (⊕)</b> අයිකනය Click කරන්න.</div>
+    </div>
+    <div style="margin-top:1.1rem;display:flex;justify-content:flex-end">
+      <button type="button" class="btn sm" id="pwaNativeTrigger">දැන්ම Install කරන්න</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -1372,8 +1660,33 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   var $ = function(s){ return document.querySelector(s); };
   var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var currentLang = 'si';
 
-  /* 1. Safe Preloader Dismissal */
+  /* =========================================================
+     🛡️ 1. GLOBAL ERROR CATCHER -> TOAST NOTIFICATION
+  ========================================================== */
+  var toastEl = $('#toast');
+  var toastTimer = null;
+  function showToast(msg, isErr){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('err', Boolean(isErr));
+    toastEl.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+  }
+  window.addEventListener('error', function(e){
+    var detail = (e && e.message) ? e.message : 'Unexpected script error';
+    showToast('🛡️ Error caught: ' + detail, true);
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    var reason = (e && e.reason && e.reason.message) ? e.reason.message : 'Async error handled';
+    showToast('🛡️ Error caught: ' + reason, true);
+  });
+
+  /* =========================================================
+     2. SAFE PRELOADER DISMISSAL
+  ========================================================== */
   function hidePreloader(){
     var pre = $('#pre');
     if(pre) pre.classList.add('off');
@@ -1386,7 +1699,341 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   }
   setTimeout(hidePreloader, 1500);
 
-  /* 2. Multi-Page Router (Switches full pages cleanly with URL hash & Back/Forward support) */
+  /* =========================================================
+     🌓 3. THEME TOGGLE (DARK / LIGHT)
+  ========================================================== */
+  var themeBtn = $('#themeBtn');
+  var metaTheme = $('#metaThemeColor');
+  function applyTheme(theme){
+    document.documentElement.setAttribute('data-theme', theme);
+    if(themeBtn) themeBtn.textContent = theme === 'light' ? '☀️' : '🌙';
+    if(metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#f2fbf7' : '#04090a');
+    try{ localStorage.setItem('dgoai_theme', theme); }catch(e){}
+  }
+  try{
+    var savedTheme = localStorage.getItem('dgoai_theme');
+    if(savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
+  }catch(e){}
+  if(themeBtn){
+    themeBtn.addEventListener('click', function(){
+      var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      showToast(next === 'light' ? '☀️ Light Theme සක්‍රීය කළා' : '🌙 Dark Theme සක්‍රීය කළා');
+    });
+  }
+
+  /* =========================================================
+     🎭 4. REDUCE EFFECTS TOGGLE (SPARKLE ✨ BUTTON)
+  ========================================================== */
+  var fxBtn = $('#fxBtn');
+  var reduceFx = false;
+  function applyReduceFx(state){
+    reduceFx = Boolean(state);
+    document.body.classList.toggle('reduce-fx', reduceFx);
+    if(fxBtn) fxBtn.classList.toggle('active-fx', reduceFx);
+    try{ localStorage.setItem('dgoai_reduce_fx', reduceFx ? '1' : '0'); }catch(e){}
+  }
+  try{
+    if(localStorage.getItem('dgoai_reduce_fx') === '1') applyReduceFx(true);
+  }catch(e){}
+  if(fxBtn){
+    fxBtn.addEventListener('click', function(){
+      applyReduceFx(!reduceFx);
+      showToast(reduceFx ? '🎭 Reduce Effects ON (Animations අඩු කළා)' : '✨ Full Visual Effects ON');
+    });
+  }
+
+  /* =========================================================
+     📲 5. PWA MANIFEST, SERVICE WORKER & INSTALL PROMPT
+  ========================================================== */
+  var deferredPrompt = null;
+  var pwaBtn = $('#pwaBtn');
+  var pwaModal = $('#pwaModal');
+  var closePwaModal = $('#closePwaModal');
+  var pwaNativeTrigger = $('#pwaNativeTrigger');
+
+  try{
+    var logoAbs = new URL('assets/dgoai-logo.png', location.href).href;
+    var startAbs = new URL('#home', location.href).href;
+    var manifestObj = {
+      name: 'D GO AI — Smart WhatsApp Assistant',
+      short_name: 'D GO AI',
+      start_url: startAbs,
+      display: 'standalone',
+      background_color: '#04090a',
+      theme_color: '#04090a',
+      icons: [{src: logoAbs, sizes: '512x512', type: 'image/png'}]
+    };
+    var mBlob = new Blob([JSON.stringify(manifestObj)], {type: 'application/manifest+json'});
+    var mLink = document.createElement('link');
+    mLink.rel = 'manifest';
+    mLink.href = URL.createObjectURL(mBlob);
+    document.head.appendChild(mLink);
+  }catch(e){}
+
+  if('serviceWorker' in navigator && location.protocol === 'https:'){
+    try{
+      var swCode = 'self.addEventListener("install",e=>self.skipWaiting());self.addEventListener("activate",e=>self.clients.claim());';
+      var swBlob = new Blob([swCode], {type: 'application/javascript'});
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function(){});
+    }catch(e){}
+  }
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    if(pwaBtn) pwaBtn.style.borderColor = 'var(--green)';
+  });
+
+  function openPwaInstall(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt = null; });
+    } else if(pwaModal){
+      pwaModal.classList.add('open');
+      document.body.classList.add('modal-open');
+    }
+  }
+  if(pwaBtn) pwaBtn.addEventListener('click', openPwaInstall);
+  if(pwaNativeTrigger) pwaNativeTrigger.addEventListener('click', function(){
+    if(pwaModal){ pwaModal.classList.remove('open'); document.body.classList.remove('modal-open'); }
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt = null;
+    } else {
+      showToast('📲 ඉහත උපදෙස් අනුව ඔබේ Browser Menu එකෙන් Install කරගන්න!');
+    }
+  });
+  if(closePwaModal) closePwaModal.addEventListener('click', function(){
+    pwaModal.classList.remove('open');
+    document.body.classList.remove('modal-open');
+  });
+
+  /* =========================================================
+     🌐 6. FULL BILINGUAL ENGINE (SINHALA <-> ENGLISH)
+  ========================================================== */
+  var i18n = {
+    si: {
+      loading:'පූරණය වෙමින් පවතී...',
+      nav_home:'මුල් පිටුව', nav_features:'විශේෂාංග', nav_demo:'සජීවී Demo',
+      nav_pricing:'මිල ගණන්', nav_faq:'තොරතුරු & FAQ', nav_contact:'සම්බන්ධ වන්න',
+      cta_contact:'අප අමතන්න', rs:'රු.',
+      hero_pill:'24/7 ස්මාර්ට් WhatsApp AI සහායකයා',
+      hero_h1_a:'ඔබේ WhatsApp ගිණුම', hero_h1_b:'දැන් තවත් ස්මාර්ට්.',
+      hero_lead:'ප්‍රශ්නවලට ඉක්මන් පිළිතුරු, මාධ්‍ය මෙවලම් සහ එදිනෙදා වැඩ පහසු කරන සරල විධාන — වෙනම App දාන්නේ නැතුව ඔබ දැනටමත් භාවිතා කරන WhatsApp එක තුළින්ම ලබාගන්න.',
+      hero_btn1:'මිල ගණන් බලන්න', hero_btn2:'සජීවීව අත්හදා බලන්න',
+      stat_1:'නොනවතින සහාය', stat_2:'එක් වරක් (Setup)', stat_3:'මාසික ගාස්තුව',
+      chip_1:'✦ ඉක්මන් AI පිළිතුරු', chip_2:'⚡ සරල විධාන (Commands)',
+      bento_h2_a:'ඇයි හැමෝම', bento_h2_b:'තෝරාගන්නේ?',
+      bento_sub:'සංකීර්ණ App වලින් තොරව, ඔබට හුරුපුරුදු WhatsApp පරිසරය තුළම සියලුම ස්මාර්ට් පහසුකම්.',
+      b1_t:'සිංහල සහ ඉංග්‍රීසි භාෂාවෙන් බුද්ධිමත් AI සහාය',
+      b1_d:'ඔබට දැනගැනීමට අවශ්‍ය ඕනෑම ප්‍රශ්නයක් සාමාන්‍ය මිතුරෙකුට යවන පණිවිඩයක් මෙන් ලියා යවන්න. D GO AI තත්පර කිහිපයකින් පැහැදිලි, නිවැරදි පිළිතුරක් ලබා දෙයි.',
+      b1_btn:'චැට් එක ටෙස්ට් කරන්න →',
+      b2_t:'ක්ෂණික විධාන', b2_d:'කෙටි Command එකකින් අවශ්‍ය සේවාව තත්පරයෙන් ලබාගන්න.',
+      b3_t:'මාධ්‍ය මෙවලම්', b3_d:'සහාය දක්වන මාධ්‍ය ගොනු WhatsApp තුළින්ම හසුරුවන්න.',
+      b4_t:'Phone එකට බරක් නැත', b4_d:'අමතර App Install කිරීමට අවශ්‍ය නොවන නිසා Storage ඉතිරි වේ.',
+      b5_t:'නිරන්තර Updates', b5_d:'නව AI විශේෂාංග සහ මෙවලම් නිරන්තරයෙන්ම එකතු වේ.',
+      testi_kicker:'පරිශීලක අදහස්', testi_h2_a:'භාවිතා කරන අය', testi_h2_b:'කියන දේ.',
+      portal_kicker:'වෙබ් අඩවියේ පිටු', portal_h2_a:'වැඩිදුර විස්තර', portal_h2_b:'තෝරා බලන්න.',
+      p2_t:'විශේෂාංග සහ විධාන', p2_d:'Bot එකේ සියලුම පහසුකම් සහ Commands ලැයිස්තුව බලන්න.',
+      p3_t:'සජීවී Demo අත්දැකීම', p3_d:'WhatsApp එක ඇතුළේ Bot වැඩ කරන හැටි සජීවීව ටෙස්ට් කරන්න.',
+      p4_t:'මිල ගණන් & Calculator', p4_d:'Setup ගාස්තුව සහ මාසික සැලසුම් වියදම ගණන් බලන්න.',
+      p5_t:'තොරතුරු සහ FAQ', p5_d:'නිතර අසන ප්‍රශ්න සහ පද්ධතිය පිළිබඳ සම්පූර්ණ විස්තර.',
+      feat_h1:'විශේෂාංග සහ විධාන', feat_sub:'ඔබේ දෛනික කටයුතු වේගවත් කිරීමට නිර්මාණය කළ සියලුම AI පහසුකම් සහ විධාන එකම තැනකින්.',
+      flt_all:'සියලුම විශේෂාංග', flt_ai:'AI සහාය', flt_cmd:'විධාන (Commands)', flt_tools:'මාධ්‍ය & මෙවලම්',
+      f1_t:'AI බුද්ධිමත් ප්‍රශ්න-පිළිතුරු', f1_d:'අධ්‍යාපනික කරුණු, ව්‍යාපාරික අදහස්, ලිපි කෙටුම්පත් හෝ ඕනෑම තොරතුරක් සරල පණිවිඩයකින් අසා දැනගන්න.',
+      f2_t:'ක්ෂණික විධාන පද්ධතිය', f2_d:'දිගු පණිවිඩ ටයිප් නොකර, කෙටි Command එකක් මඟින් Bot එකේ ඕනෑම සේවාවක් තත්පරයෙන් ක්‍රියාත්මක කරන්න.',
+      f3_t:'මාධ්‍ය මෙවලම් (Media Tools)', f3_d:'සහාය දක්වන ඕඩියෝ, වීඩියෝ සහ වෙනත් මාධ්‍ය පහසුකම් WhatsApp සංවාදයෙන් පිටතට නොයා භාවිතා කරන්න.',
+      f4_t:'එදිනෙදා ප්‍රයෝජනවත් මෙවලම්', f4_d:'දෛනික වැඩ කටයුතු පහසු කරන විශේෂ කෙටි මෙවලම් (Utility Tools) එකතුවක් ඔබේ අතේම.',
+      f5_t:'සිංහල සහ ඉංග්‍රීසි සහාය', f5_d:'ඔබට පහසු ඕනෑම භාෂාවකින් (සිංහල, Singlish හෝ English) සංවාද පවත්වා පිළිතුරු ලබාගත හැක.',
+      f6_t:'නිරන්තර යාවත්කාලීන කිරීම්', f6_d:'පද්ධතිය දියුණු වන විට නව AI හැකියාවන් සහ අලුත් විධාන ඔබේ සේවාවට නිරන්තරයෙන්ම එකතු වේ.',
+      cmd_h2_a:'ප්‍රධාන විධාන', cmd_h2_b:'හඳුනාගන්න', cmd_sub:'Bot එක තුළ භාවිතා වන සරල විධාන කිහිපයක් පහත දැක්වේ. (Command එක Click කර පිටපත් කරගත හැක)',
+      c_ai_t:'AI සහායකයා සමඟ කතා කිරීම', c_ai_d:'ඕනෑම ප්‍රශ්නයක් හෝ අදහසක් විමසීමට භාවිතා කරයි.',
+      c_mn_t:'සම්පූර්ණ විධාන ලැයිස්තුව', c_mn_d:'ඔබේ ගිණුමට සක්‍රීය කර ඇති සියලුම විධාන බැලීමට.',
+      c_md_t:'මාධ්‍ය මෙවලම් වෙත පිවිසීම', c_md_d:'සහාය දක්වන ඕඩියෝ සහ වීඩියෝ මෙවලම් භාවිතයට.',
+      c_hp_t:'උපදෙස් සහ සහාය', c_hp_d:'විධාන භාවිතා කරන ආකාරය පිළිබඳ ඉක්මන් මඟපෙන්වීම.',
+      try_btn:'ටෙස්ට් කරන්න →',
+      cmp_k:'වෙනස වටහා ගන්න', cmp_h2:'සාමාන්‍ය ක්‍රමය vs', cmp_old:'සාමාන්‍ය ක්‍රමය',
+      cmp_o1:'විවිධ වැඩවලට වෙන වෙනම App සහ වෙබ් අඩවි භාවිතා කිරීමට සිදුවීම',
+      cmp_o2:'සංකීර්ණ ගිණුම් සැකසීම් සහ මුරපද මතක තබා ගැනීම',
+      cmp_o3:'දුරකථනයේ Storage සහ Data වැඩිපුර වැය වීම',
+      cmp_n1:'ඔබ දැනටමත් භාවිතා කරන WhatsApp එක ඇතුළෙම සියලු පහසුකම්',
+      cmp_n2:'කෙටි විධානයකින් තත්පර කිහිපයකින් අවශ්‍ය සේවාව ලබාගැනීම',
+      cmp_n3:'අමතර App අවශ්‍ය නොවන නිසා Phone එකට බරක් නැති වීම',
+      next_pg:'ඊළඟ පිටුව',
+      demo_h1:'සජීවීව අත්හදා බලන්න', demo_sub:'WhatsApp සංවාදයක් තුළ D GO AI ප්‍රතිචාර දක්වන ආකාරය පහත Simulator එකෙන් සජීවීව පරීක්ෂා කරන්න.',
+      step_k:'පියවර 3න් ආරම්භ කරන්න', step_h2_a:'භාවිතය ආරම්භ කිරීම', step_h2_b:'ඉතා සරලයි.',
+      step_sub:'අපගේ කණ්ඩායම ඔබට අවශ්‍ය මූලික සැකසුම් (Setup) සියල්ල සකසා දෙයි. ඉන්පසු කෙලින්ම WhatsApp හරහා Bot එක භාවිතා කළ හැක.',
+      s1_t:'අප හා සම්බන්ධ වන්න', s1_d:'WhatsApp හරහා අපට කෙටි පණිවිඩයක් එවා ඔබේ අවශ්‍යතාව දන්වන්න.',
+      s2_t:'සැකසුම් (Setup) සම්පූර්ණ කරගන්න', s2_d:'ඔබේ ගිණුමට අදාළ මූලික සැකසුම් සියල්ල අපගේ කණ්ඩායම ඉක්මනින්ම සකසා දෙනවා.',
+      s3_t:'WhatsApp හරහා භාවිතා කරන්න', s3_d:'සැකසුම අවසන් වූ සැණින්, ලබාදෙන සරල උපදෙස් අනුව ඕනෑම වෙලාවක AI සහාය ලබාගන්න.',
+      u1_tag:'එදිනෙදා භාවිතයට', u1_t:'සාමාන්‍ය පරිශීලකයන්ට', u1_d:'වෙනම වෙබ් අඩවි හෝ App වලට යන්නේ නැතුව WhatsApp එකෙන්ම තොරතුරු ලබාගන්න.',
+      u1_l1:'ඕනෑම ප්‍රශ්නයකට තත්පරයෙන් පිළිතුරු', u1_l2:'මාධ්‍ය සහ ප්‍රයෝජනවත් මෙවලම්', u1_l3:'සරල සිංහල සහ ඉංග්‍රීසි භාවිතය',
+      u2_tag:'ව්‍යාපාර සහ නිර්මාණකරුවන්ට', u2_d:'ඔබේ වැඩ කටයුතු වේගවත් කරගැනීමට සහ අලුත් අදහස් ලබාගැනීමට කදිම සහායකයෙක්.',
+      u2_l1:'පෝස්ට් සහ වීඩියෝ සඳහා අදහස්', u2_l2:'පණිවිඩ කෙටුම්පත් ඉක්මනින් සකසා ගැනීම', u2_l3:'24/7 නොනවතින සේවාව',
+      u3_tag:'අධ්‍යාපන කටයුතු සඳහා', u3_t:'ඉගෙන ගන්නා අයට', u3_d:'අමාරු විෂය කරුණු සරලව තේරුම් ගැනීමට සහ තොරතුරු සෙවීමට පහසු මඟක්.',
+      u3_l1:'කරුණු සරලව පැහැදිලි කරගැනීම', u3_l2:'සටහන් සහ සාරාංශ සකසා ගැනීම', u3_l3:'ඕනෑම වෙලාවක ඉක්මන් උදව්',
+      pr_h1_a:'සාධාරණ,', pr_h1_b:'පැහැදිලි මිල ගණන්', pr_sub:'සැඟවුණු ගාස්තු කිසිවක් නැත. ඔබට ගැළපෙන කාලසීමාව තෝරා මුළු වියදම පහතින් ගණන් බලන්න.',
+      print_btn:'මිල සටහන Print කරන්න (Ctrl+P)',
+      pr1_t:'පළමු වරට Setup කිරීම', pr1_u:'/ එක් වරක් පමණි', pr1_d:'ඔබේ WhatsApp ගිණුම සඳහා පද්ධතිය සම්පූර්ණයෙන්ම සකසා දීම.',
+      pr1_l1:'සම්පූර්ණ මූලික පද්ධති සැකසුම', pr1_l2:'අපගේ කණ්ඩායමේ සෘජු තාක්ෂණික සහාය', pr1_l3:'භාවිතා කරන ආකාරය පිළිබඳ පැහැදිලි උපදෙස්',
+      pr1_btn:'Setup ගැන විමසන්න',
+      pr2_t:'මාසික සේවා ගාස්තුව', pr2_u:'/ මාසයකට', pr2_d:'සේවාව අඛණ්ඩව සහ වේගවත්ව පවත්වාගෙන යාම සඳහා.',
+      pr2_l1:'24/7 නොනවතින AI සහාය සහ විධාන', pr2_l2:'මාධ්‍ය සහ එදිනෙදා මෙවලම් භාවිතය', pr2_l3:'නව විශේෂාංග සහ පද්ධති යාවත්කාලීන කිරීම්',
+      calc_t:'ඔබේ මුළු වියදම කලින්ම ගණන් බලන්න', calc_d:'සේවාව භාවිතා කිරීමට බලාපොරොත්තු වන මාස ගණන තෝරන්න.',
+      calc_sel:'තෝරාගත් කාලය:', calc_tot_lbl:'මුළු මුදල (Setup + මාසික ගාස්තුව)', calc_btn:'මෙම සැලැස්ම ඉල්ලන්න',
+      faq_h1_a:'ඔබ දැනගත යුතු', faq_h1_b:'සියලුම තොරතුරු', faq_sub:'D GO AI පද්ධතිය ක්‍රියාත්මක වන ආකාරය සහ නිතර අසන ප්‍රශ්නවලට පැහැදිලි පිළිතුරු.',
+      q1:'D GO AI සකසා ගැනීමට (Setup) කොපමණ මුදලක් අය වේද?',
+      a1:'පළමු වරට පද්ධතිය සකසා දීම (Setup) සඳහා එක් වරක් පමණක් රු. 2,000ක් සහ ඉන්පසු සේවාව අඛණ්ඩව පවත්වාගෙන යාමට මාසිකව රු. 500ක් අය කෙරේ.',
+      q2:'මම කොහොමද මේ සේවාව සකසා ගන්නේ?',
+      a2:'හරිම පහසුයි! \'සම්බන්ධ වන්න\' පිටුවට ගොස් හෝ WhatsApp බොත්තම ඔබා අපට පණිවිඩයක් එවන්න. අපගේ කණ්ඩායම සම්පූර්ණ Setup ක්‍රියාවලියට ඔබට පියවරෙන් පියවර උදව් කරනවා.',
+      q3:'මේ වෙබ් අඩවිය ඇතුළෙමද Bot එක වැඩ කරන්නේ?',
+      a3:'නැහැ. මෙම වෙබ් අඩවිය D GO AI සේවාව ගැන විස්තර දැනගැනීමට සහ Demo එක අත්හදා බැලීමට පමණයි. ඔබ සේවාව ලබාගත් පසු Bot එක කෙලින්ම ක්‍රියාත්මක වන්නේ ඔබේ WhatsApp ගිණුම හරහායි.',
+      q4:'Bot එකෙන් කරන්න පුළුවන් සියලුම දේවල් මොනවාද?',
+      a4:'AI ප්‍රශ්න-පිළිතුරු, සරල විධාන (Commands) සහ මාධ්‍ය මෙවලම් ඇතුළු පහසුකම් රැසක් තිබෙනවා. ඔබ තෝරාගන්නා සැකසුම අනුව ලැබෙන සම්පූර්ණ විධාන ලැයිස්තුව දැනගන්න අපට WhatsApp පණිවිඩයක් එවන්න.',
+      q5:'මගේ දුරකථනයට අමතර App එකක් Install කරන්න ඕනද?',
+      a5:'අවශ්‍ය නැහැ! ඔබ දැනටමත් භාවිතා කරන සාමාන්‍ය WhatsApp හෝ WhatsApp Business App එක හරහාම මේ සියලුම පහසුකම් භාවිතා කරන්න පුළුවන්.',
+      q6:'හදිසි උදව්වක් හෝ ගැටලුවක් ආවොත් මොකද කරන්නේ?',
+      a6:'ඕනෑම වෙලාවක WhatsApp හරහා අපගේ සහාය කණ්ඩායමට කෙලින්ම පණිවිඩයක් එවන්න. අපි ඉක්මනින්ම ඔබට උදව් කරනවා.',
+      cnt_h1:'අදම D GO AI සමඟ සම්බන්ධ වන්න', cnt_h1_a:'ඔබේ', cnt_h1_b:'අත්දැකීම අරඹන්න',
+      cnt_sub:'වැඩි විස්තර දැනගැනීමට සහ සේවාව සකසා ගැනීමට WhatsApp හරහා අප හා සම්බන්ධ වන්න.',
+      cnt_k1:'සෘජු සම්බන්ධතාව', cnt_b1_t:'WhatsApp හරහා අමතන්න', cnt_b1_d:'පහත අංකයට කෙලින්ම WhatsApp පණිවිඩයක් එවීමෙන් ඉක්මනින්ම සේවාව සකසා ගත හැක.',
+      wa_open:'WhatsApp විවෘත කරන්න', copy_btn:'අංකය පිටපත් කරන්න', share_btn:'📤 Share කරන්න',
+      srv_status:'● සේවා තත්ත්වය: සක්‍රීයයි', srv_fees:'මූලික Setup ගාස්තුව: රු. 2,000 | මාසික ගාස්තුව: රු. 500',
+      cnt_k2:'ක්ෂණික පණිවිඩ සකසනය', cnt_b2_t:'පණිවිඩයක් සකසා යවන්න',
+      lbl_name:'ඔබේ නම *', err_name:'කරුණාකර ඔබේ නම ඇතුළත් කරන්න.',
+      lbl_type:'ඔබේ අවශ්‍යතාව තෝරන්න', lbl_note:'පණිවිඩය / විස්තර *', err_note:'කරුණාකර කෙටි පණිවිඩයක් හෝ විස්තරයක් ලියන්න.',
+      form_submit:'WhatsApp හරහා යවන්න ➤', back_lbl:'ආපසු', back_home:'මුල් පිටුව වෙත යන්න',
+      rights:'සියලුම හිමිකම් ඇවිරිණි.', sticky_start:'දැන්ම ආරම්භ කරන්න',
+      pwa_desc:'මෙම වෙබ් අඩවිය ඔබේ දුරකථනයේ හෝ පරිගණකයේ App එකක් ලෙස Home Screen එකට එක් කරගත හැක:'
+    },
+    en: {
+      loading:'Loading D GO AI...',
+      nav_home:'Home', nav_features:'Features', nav_demo:'Live Demo',
+      nav_pricing:'Pricing', nav_faq:'Info & FAQ', nav_contact:'Contact',
+      cta_contact:'Contact Us', rs:'LKR',
+      hero_pill:'24/7 Smart WhatsApp AI Assistant',
+      hero_h1_a:'Your WhatsApp Account', hero_h1_b:'Is Now Smarter.',
+      hero_lead:'Instant AI answers, media utilities, and simple commands — right inside the WhatsApp app you already use every day without installing extra apps.',
+      hero_btn1:'View Pricing', hero_btn2:'Try Live Demo',
+      stat_1:'Always-On Support', stat_2:'One-Time Setup', stat_3:'Monthly Fee',
+      chip_1:'✦ Instant AI Replies', chip_2:'⚡ Simple Commands',
+      bento_h2_a:'Why Everyone Chooses', bento_h2_b:'Today',
+      bento_sub:'All smart AI tools inside your familiar WhatsApp chat interface with zero clutter.',
+      b1_t:'Intelligent AI Support in Sinhala & English',
+      b1_d:'Message D GO AI just like chatting with a friend. Get clear, accurate answers for daily tasks, ideas, and questions in seconds.',
+      b1_btn:'Test Chat Now →',
+      b2_t:'Quick Commands', b2_d:'Trigger powerful bot features in a second with short commands.',
+      b3_t:'Media Tools', b3_d:'Handle supported audio, video, and media tools right inside WhatsApp.',
+      b4_t:'Zero Storage Drain', b4_d:'No extra apps to download, keeping your phone fast and clean.',
+      b5_t:'Continuous Updates', b5_d:'New AI features and useful commands are added regularly.',
+      testi_kicker:'USER REVIEWS', testi_h2_a:'What Our Users', testi_h2_b:'Say About Us.',
+      portal_kicker:'EXPLORE PAGES', portal_h2_a:'Discover More', portal_h2_b:'Sections.',
+      p2_t:'Features & Commands', p2_d:'Explore all capabilities and the full command directory.',
+      p3_t:'Live Demo Simulator', p3_d:'Test how D GO AI replies inside an interactive WhatsApp phone.',
+      p4_t:'Pricing & Calculator', p4_d:'Calculate setup and monthly costs with our interactive planner.',
+      p5_t:'Info & FAQ', p5_d:'Search answers to frequently asked questions about D GO AI.',
+      feat_h1:'Features & Commands', feat_sub:'All AI tools, media utilities, and fast commands built to simplify your daily workflow.',
+      flt_all:'All Features', flt_ai:'AI Support', flt_cmd:'Commands', flt_tools:'Media & Tools',
+      f1_t:'Smart AI Q&A Assistant', f1_d:'Ask study questions, brainstorm business ideas, or draft messages with simple natural chat.',
+      f2_t:'Instant Command System', f2_d:'Skip long typing — run short commands to jump directly into bot utilities.',
+      f3_t:'Media Tools', f3_d:'Use supported audio, video, and file tools without ever leaving your WhatsApp chat.',
+      f4_t:'Everyday Utility Tools', f4_d:'A curated set of practical everyday helpers ready whenever you send a message.',
+      f5_t:'Sinhala & English Support', f5_d:'Chat naturally in Sinhala, Singlish, or English and receive clear responses.',
+      f6_t:'Regular System Upgrades', f6_d:'Enjoy ongoing improvements and newly added commands as the engine evolves.',
+      cmd_h2_a:'Explore Core', cmd_h2_b:'Commands', cmd_sub:'Key commands supported by the bot. (Click any command badge to copy it)',
+      c_ai_t:'Chat with AI Assistant', c_ai_d:'Ask any question, get explanations, or draft content.',
+      c_mn_t:'Full Command Menu', c_mn_d:'View all commands activated for your account.',
+      c_md_t:'Access Media Tools', c_md_d:'Use supported audio and video processing utilities.',
+      c_hp_t:'Guides & Support', c_hp_d:'Quick help on how to use commands effectively.',
+      try_btn:'Test Now →',
+      cmp_k:'SEE THE DIFFERENCE', cmp_h2:'Traditional Way vs', cmp_old:'Traditional Way',
+      cmp_o1:'Installing multiple separate apps and visiting clunky websites',
+      cmp_o2:'Managing complicated logins, dashboards, and passwords',
+      cmp_o3:'Wasting phone storage and extra mobile data',
+      cmp_n1:'Everything works inside the WhatsApp app you already use',
+      cmp_n2:'Instant access in seconds using short commands',
+      cmp_n3:'No extra app installs, keeping your device lightweight',
+      next_pg:'NEXT PAGE',
+      demo_h1:'Try Live Demo', demo_sub:'Test how D GO AI responds inside WhatsApp using the interactive simulator below.',
+      step_k:'START IN 3 STEPS', step_h2_a:'Getting Started Is', step_h2_b:'Effortless.',
+      step_sub:'Our team handles your initial setup completely. Once ready, you can use the bot right from WhatsApp.',
+      s1_t:'Contact Our Team', s1_d:'Send us a quick WhatsApp message with your requirements.',
+      s2_t:'Complete Setup', s2_d:'Our team configures your account setup quickly and smoothly.',
+      s3_t:'Start Chatting', s3_d:'Follow the simple guide and enjoy 24/7 AI assistance inside WhatsApp.',
+      u1_tag:'EVERYDAY USE', u1_t:'Everyday Users', u1_d:'Get instant answers without switching between apps or websites.',
+      u1_l1:'Replies to any question in seconds', u1_l2:'Handy media and utility tools', u1_l3:'Natural Sinhala & English chat',
+      u2_tag:'BUSINESS & CREATORS', u2_d:'Speed up content creation and daily communication effortlessly.',
+      u2_l1:'Ideas for posts and short videos', u2_l2:'Quick message drafting', u2_l3:'24/7 uninterrupted availability',
+      u3_tag:'FOR STUDENTS', u3_t:'Students & Learners', u3_d:'Understand tough topics simply and organize study notes fast.',
+      u3_l1:'Clear step-by-step explanations', u3_l2:'Quick summaries and study help', u3_l3:'Instant help anytime you study',
+      pr_h1_a:'Fair &', pr_h1_b:'Transparent Pricing', pr_sub:'No hidden fees. Choose your preferred duration below to calculate your exact total.',
+      print_btn:'Print Price Quote (Ctrl+P)',
+      pr1_t:'Initial One-Time Setup', pr1_u:'/ one-time only', pr1_d:'Complete system configuration for your WhatsApp account.',
+      pr1_l1:'Full initial system setup', pr1_l2:'Direct technical assistance from our team', pr1_l3:'Clear usage guide and command overview',
+      pr1_btn:'Ask About Setup',
+      pr2_t:'Monthly Service Fee', pr2_u:'/ per month', pr2_d:'Keep your AI assistant running smoothly 24/7.',
+      pr2_l1:'24/7 uninterrupted AI chat & commands', pr2_l2:'Full media & everyday utility tools', pr2_l3:'Continuous feature updates',
+      calc_t:'Calculate Your Total Cost', calc_d:'Select how many months you plan to use the service.',
+      calc_sel:'Selected duration:', calc_tot_lbl:'Total Amount (Setup + Monthly)', calc_btn:'Request This Plan',
+      faq_h1_a:'Everything You', faq_h1_b:'Need to Know', faq_sub:'Clear answers to common questions about how D GO AI works.',
+      q1:'How much does D GO AI Setup cost?',
+      a1:'There is a one-time initial setup fee of LKR 2,000, followed by a monthly service fee of LKR 500.',
+      q2:'How do I get my account set up?',
+      a2:'Simply go to the Contact page or click the WhatsApp button to message us. Our team will assist you step-by-step.',
+      q3:'Does the bot run inside this website?',
+      a3:'No. This website provides information and a live preview. Once activated, the bot works directly inside your WhatsApp.',
+      q4:'What features are included in the bot?',
+      a4:'AI Q&A, quick commands, and media utilities are included. Message us on WhatsApp for the latest command list.',
+      q5:'Do I need to install an extra app on my phone?',
+      a5:'No extra app is needed! It works directly inside your existing WhatsApp or WhatsApp Business app.',
+      q6:'How can I get support if I need help?',
+      a6:'Message our support team directly on WhatsApp anytime and we will assist you promptly.',
+      cnt_h1:'Connect With D GO AI Today', cnt_h1_a:'Start Your', cnt_h1_b:'Experience',
+      cnt_sub:'Reach out via WhatsApp for more details and fast account activation.',
+      cnt_k1:'DIRECT CONTACT', cnt_b1_t:'Message on WhatsApp', cnt_b1_d:'Send a direct WhatsApp message to the number below to get started quickly.',
+      wa_open:'Open WhatsApp', copy_btn:'Copy Number', share_btn:'📤 Share Link',
+      srv_status:'● Service Status: Operational', srv_fees:'Initial Setup: LKR 2,000 | Monthly Fee: LKR 500',
+      cnt_k2:'QUICK MESSAGE BUILDER', cnt_b2_t:'Send Custom Inquiry',
+      lbl_name:'Your Name *', err_name:'Please enter your name.',
+      lbl_type:'Select Inquiry Type', lbl_note:'Message / Details *', err_note:'Please write a short message or detail.',
+      form_submit:'Send via WhatsApp ➤', back_lbl:'GO BACK', back_home:'Return to Home Page',
+      rights:'All rights reserved.', sticky_start:'Get Started Now',
+      pwa_desc:'Install D GO AI on your phone or computer home screen for instant 1-tap access:'
+    }
+  };
+
+  var langBtn = $('#langBtn');
+  function applyLanguage(lang){
+    currentLang = lang === 'en' ? 'en' : 'si';
+    document.documentElement.lang = currentLang;
+    if(langBtn) langBtn.textContent = currentLang === 'si' ? 'EN' : 'සිං';
+    var dict = i18n[currentLang];
+    $$('[data-i18n]').forEach(function(el){
+      var key = el.getAttribute('data-i18n');
+      if(dict[key]) el.textContent = dict[key];
+    });
+    var cmdInput = $('#cmdSearchInput');
+    if(cmdInput) cmdInput.placeholder = currentLang === 'si'
+      ? '🔍 විශේෂාංග හෝ විධාන සොයන්න... (.ai, .menu, media, help)'
+      : '🔍 Search features or commands... (.ai, .menu, media, help)';
+    var faqInput = $('#faqSearch');
+    if(faqInput) faqInput.placeholder = currentLang === 'si'
+      ? '🔍 ප්‍රශ්නයක් සොයන්න... (උදා: මිල, Setup, WhatsApp, උදව්)'
+      : '🔍 Search questions... (e.g. price, Setup, WhatsApp, help)';
+    updateCalc();
+    renderTestimonials();
+  }
+  if(langBtn){
+    langBtn.addEventListener('click', function(){
+      applyLanguage(currentLang === 'si' ? 'en' : 'si');
+      showToast(currentLang === 'en' ? '🌐 Switched to English' : '🌐 සිංහල භාෂාවට මාරු විය');
+    });
+  }
+
+  /* =========================================================
+     7. MULTI-PAGE ROUTER + DYNAMIC TITLE + REVEAL TRIGGER
+  ========================================================== */
   var validPages = ['home','features','demo','pricing','faq','contact'];
   var curtain = $('#curtain');
   var menu = $('#menuBtn');
@@ -1400,13 +2047,32 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
     menu.setAttribute('aria-expanded', 'false');
   }
 
+  function triggerPageReveals(){
+    var activeView = $('.page-view.active');
+    if(!activeView) return;
+    var items = Array.prototype.slice.call(activeView.querySelectorAll('.reveal'));
+    if('IntersectionObserver' in window && !reduceFx){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if(entry.isIntersecting){
+            entry.target.classList.add('visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, {threshold: 0.06});
+      items.forEach(function(el){ io.observe(el); });
+    } else {
+      items.forEach(function(el){ el.classList.add('visible'); });
+    }
+  }
+
   function navigateTo(pageId, pushHash){
     if(validPages.indexOf(pageId) === -1) pageId = 'home';
     closeMenu();
 
-    if(curtain && !rm){
+    if(curtain && !reduceFx){
       curtain.classList.add('active');
-      setTimeout(function(){ curtain.classList.remove('active'); }, 220);
+      setTimeout(function(){ curtain.classList.remove('active'); }, 200);
     }
 
     $$('.page-view').forEach(function(view){
@@ -1421,7 +2087,8 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
       try{ history.pushState(null, '', '#' + pageId); }catch(e){ location.hash = pageId; }
     }
 
-    window.scrollTo({top: 0, behavior: rm ? 'auto' : 'smooth'});
+    window.scrollTo({top: 0, behavior: reduceFx ? 'auto' : 'smooth'});
+    triggerPageReveals();
 
     if(pageId === 'demo' && typeof window.__startDemoChat === 'function'){
       window.__startDemoChat();
@@ -1447,13 +2114,14 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
     navigateTo(h, false);
   });
 
-  /* Initialize page from URL hash on load */
   var initialHash = (location.hash || '#home').replace('#', '');
   if(validPages.indexOf(initialHash) !== -1 && initialHash !== 'home'){
     navigateTo(initialHash, false);
+  } else {
+    triggerPageReveals();
   }
 
-  /* 3. Mobile Navigation Drawer */
+  /* Mobile Nav Drawer */
   if(menu && nav){
     menu.addEventListener('click', function(e){
       e.stopPropagation();
@@ -1463,60 +2131,211 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
       menu.setAttribute('aria-expanded', String(isOpen));
     });
     document.addEventListener('click', function(e){
-      if(nav.classList.contains('open') && !nav.contains(e.target) && e.target !== menu){
-        closeMenu();
-      }
-    });
-    document.addEventListener('keydown', function(e){
-      if(e.key === 'Escape' && nav.classList.contains('open')) closeMenu();
+      if(nav.classList.contains('open') && !nav.contains(e.target) && e.target !== menu) closeMenu();
     });
   }
 
-  /* 4. Bulletproof Mobile + Desktop Image Auto-Retry Loader */
+  /* =========================================================
+     8. BULLETPROOF MOBILE + DESKTOP IMAGE AUTO-RETRY
+  ========================================================== */
   (function setupSmartImages(){
     var heroImg = $('#heroImg');
     var heroBox = $('#heroImgBox');
     if(heroImg && heroBox){
-      var retries = 0;
-      var maxRetries = 4;
+      var retries = 0, maxRetries = 4;
       var baseSrc = heroImg.getAttribute('data-retry-src') || 'assets/dgoai-hero-banner.png';
-
-      function onHeroSuccess(){
-        heroBox.classList.remove('loading');
-        heroBox.classList.remove('img-failed');
-      }
-      function onHeroError(){
+      function onOk(){ heroBox.classList.remove('loading'); heroBox.classList.remove('img-failed'); }
+      function onErr(){
         if(retries < maxRetries){
           retries++;
-          setTimeout(function(){
-            heroImg.src = baseSrc + '?v=' + Date.now() + '_' + retries;
-          }, retries * 900);
+          setTimeout(function(){ heroImg.src = baseSrc + '?v=' + Date.now() + '_' + retries; }, retries * 900);
         } else {
           heroBox.classList.remove('loading');
           heroBox.classList.add('img-failed');
         }
       }
-      heroImg.addEventListener('load', onHeroSuccess);
-      heroImg.addEventListener('error', onHeroError);
+      heroImg.addEventListener('load', onOk);
+      heroImg.addEventListener('error', onErr);
       if(heroImg.complete){
-        if(heroImg.naturalWidth > 0) onHeroSuccess();
-        else onHeroError();
+        if(heroImg.naturalWidth > 0) onOk(); else onErr();
       }
     }
-    $$('img[data-retry-src]').forEach(function(img){
-      if(img.id === 'heroImg') return;
-      var tries = 0;
-      var src = img.getAttribute('data-retry-src');
-      img.addEventListener('error', function(){
-        if(tries < 3){
-          tries++;
-          setTimeout(function(){ img.src = src + '?v=' + tries; }, tries * 800);
-        }
-      });
-    });
   })();
 
-  /* 5. Year & Dual Marquee */
+  /* =========================================================
+     🔢 9. ANIMATED HERO STATS COUNTER (0 -> 24/7, 0 -> 2,000, 0 -> 500)
+  ========================================================== */
+  var countersStarted = false;
+  function animateCounters(){
+    if(countersStarted) return;
+    countersStarted = true;
+    var c24 = $('#cnt24'), c2000 = $('#cnt2000'), c500 = $('#cnt500');
+    if(reduceFx || rm){
+      if(c24) c24.textContent = '24';
+      if(c2000) c2000.textContent = '2,000';
+      if(c500) c500.textContent = '500';
+      return;
+    }
+    var t0 = performance.now();
+    var dur = 1400;
+    (function step(now){
+      var p = Math.min((now - t0) / dur, 1);
+      var ease = 1 - Math.pow(1 - p, 3);
+      if(c24) c24.textContent = Math.round(24 * ease);
+      if(c2000) c2000.textContent = Math.round(2000 * ease).toLocaleString('en-US');
+      if(c500) c500.textContent = Math.round(500 * ease).toLocaleString('en-US');
+      if(p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  var statsEl = $('#heroStats');
+  if(statsEl && 'IntersectionObserver' in window){
+    var sObs = new IntersectionObserver(function(entries){
+      if(entries[0].isIntersecting){ animateCounters(); sObs.disconnect(); }
+    }, {threshold: 0.2});
+    sObs.observe(statsEl);
+  } else {
+    animateCounters();
+  }
+
+  /* =========================================================
+     ⭕ 10. TOP SCROLL RING (FILLS AT 450PX+) & 📱 MOBILE STICKY CTA
+  ========================================================== */
+  var tl = $('#topline');
+  var topBtn = $('#topBtn');
+  var topRingFg = $('#topRingFg');
+  var stickyCta = $('#mobileStickyCta');
+  var circumference = 125.66;
+
+  function onScroll(){
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var sc = window.scrollY || window.pageYOffset || 0;
+    var pct = docHeight > 0 ? Math.min(Math.max(sc / docHeight, 0), 1) : 0;
+
+    if(tl) tl.style.width = (pct * 100) + '%';
+
+    if(topBtn){
+      var showTop = sc >= 450;
+      topBtn.classList.toggle('show', showTop);
+      if(topRingFg){
+        /* Ring fills visibly from 450px onward up to 100% */
+        var ringRatio = docHeight > 450 ? Math.min(Math.max((sc - 200) / (docHeight - 200), 0.25), 1) : pct;
+        topRingFg.style.strokeDashoffset = circumference * (1 - ringRatio);
+      }
+    }
+
+    if(stickyCta){
+      var showSticky = sc > 180;
+      stickyCta.classList.toggle('visible', showSticky);
+      document.body.classList.toggle('has-sticky-bar', showSticky);
+    }
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+  if(topBtn){
+    topBtn.addEventListener('click', function(){ window.scrollTo({top: 0, behavior: 'smooth'}); });
+  }
+
+  /* =========================================================
+     ⭐ 11. TESTIMONIALS CAROUSEL (AUTO-ROTATES EVERY 5.5s)
+  ========================================================== */
+  var testimonialsData = [
+    {
+      init: 'ක',
+      name_si: 'කසුන් ද සිල්වා', role_si: 'ව්‍යාපාර හිමිකරු — කොළඹ',
+      quote_si: '“වෙනම AI App දාගෙන කරදර වෙන්නේ නැතුව WhatsApp එක ඇතුළෙම මගේ Business පෝස්ට් වලට අදහස් ගන්න පුළුවන් වීම හරිම පහසුයි. පිළිතුරුත් හරිම වේගවත්!”',
+      name_en: 'Kasun De Silva', role_en: 'Business Owner — Colombo',
+      quote_en: '“Being able to draft business posts and get quick answers right inside WhatsApp without extra apps saves me hours every week!”'
+    },
+    {
+      init: 'න',
+      name_si: 'නිමේෂා පෙරේරා', role_si: 'විශ්වවිද්‍යාල ශිෂ්‍යාව — මහනුවර',
+      quote_si: '“පාඩම් කරනකොට අමාරු කරුණු සිංහලෙන්ම සරලව තේරුම් ගන්න D GO AI ගොඩක් උදව් වෙනවා. .ai විධානය හරිම සරලයි.”',
+      name_en: 'Nimesha Perera', role_en: 'University Student — Kandy',
+      quote_en: '“D GO AI explains complex study topics in simple Sinhala and English right inside WhatsApp. Super easy to use!”'
+    },
+    {
+      init: 'ච',
+      name_si: 'චාමර ජයසූරිය', role_si: 'Digital Creator — ගාල්ල',
+      quote_si: '“මාසිකව රු. 500ක් වගේ සාධාරණ මුදලකට 24/7 වැඩ කරන AI සහායකයෙක් ලැබෙන එක ඇත්තටම වටිනවා. Setup එකත් විනාඩි කිහිපයකින් කරලා දුන්නා.”',
+      name_en: 'Chamara Jayasuriya', role_en: 'Digital Creator — Galle',
+      quote_en: '“Having a 24/7 AI assistant for just LKR 500/month is incredible value. The team completed my setup in minutes!”'
+    }
+  ];
+
+  var testiIdx = 0;
+  var testiInterval = null;
+  var testiSlidesEl = $('#testiSlides');
+  var testiUserInfo = $('#testiUserInfo');
+  var testiDots = $('#testiDots');
+  var testiProg = $('#testiProg');
+
+  function renderTestimonials(){
+    if(!testiSlidesEl || !testiUserInfo || !testiDots) return;
+    var item = testimonialsData[testiIdx];
+    var q = currentLang === 'en' ? item.quote_en : item.quote_si;
+    var n = currentLang === 'en' ? item.name_en : item.name_si;
+    var r = currentLang === 'en' ? item.role_en : item.role_si;
+
+    testiSlidesEl.innerHTML =
+      '<div class="testi-slide active">' +
+        '<div class="testi-stars">★★★★★</div>' +
+        '<p class="testi-quote">' + q + '</p>' +
+      '</div>';
+
+    testiUserInfo.innerHTML =
+      '<div class="testi-avatar">' + item.init + '</div>' +
+      '<div><b>' + n + '</b><span>' + r + '</span></div>';
+
+    testiDots.innerHTML = testimonialsData.map(function(_, idx){
+      return '<button type="button" class="t-dot' + (idx === testiIdx ? ' active' : '') + '" data-tidx="' + idx + '" aria-label="Slide ' + (idx + 1) + '"></button>';
+    }).join('');
+
+    if(testiProg && !reduceFx){
+      testiProg.style.transition = 'none';
+      testiProg.style.width = '0%';
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          testiProg.style.transition = 'width 5.5s linear';
+          testiProg.style.width = '100%';
+        });
+      });
+    }
+  }
+
+  function startTestiTimer(){
+    if(testiInterval) clearInterval(testiInterval);
+    testiInterval = setInterval(function(){
+      if(reduceFx) return;
+      testiIdx = (testiIdx + 1) % testimonialsData.length;
+      renderTestimonials();
+    }, 5500);
+  }
+
+  renderTestimonials();
+  startTestiTimer();
+
+  if(testiDots){
+    testiDots.addEventListener('click', function(e){
+      var d = e.target.closest('[data-tidx]');
+      if(!d) return;
+      testiIdx = parseInt(d.getAttribute('data-tidx'), 10) || 0;
+      renderTestimonials();
+      startTestiTimer();
+    });
+  }
+  var testiPrev = $('#testiPrev'), testiNext = $('#testiNext');
+  if(testiPrev) testiPrev.addEventListener('click', function(){
+    testiIdx = (testiIdx - 1 + testimonialsData.length) % testimonialsData.length;
+    renderTestimonials(); startTestiTimer();
+  });
+  if(testiNext) testiNext.addEventListener('click', function(){
+    testiIdx = (testiIdx + 1) % testimonialsData.length;
+    renderTestimonials(); startTestiTimer();
+  });
+
+  /* =========================================================
+     12. YEAR, MARQUEE, TYPING EFFECT & TILT
+  ========================================================== */
   var yearEl = $('#year');
   if(yearEl) yearEl.textContent = new Date().getFullYear();
 
@@ -1526,32 +2345,22 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   if(mt1) mt1.innerHTML = mw1.concat(mw1).map(function(t){ return '<span>' + t + '</span>'; }).join('');
   if(mt2) mt2.innerHTML = mw2.concat(mw2).map(function(t){ return '<span>' + t + '</span>'; }).join('');
 
-  /* 6. Scroll Progress & Back to Top */
-  var tl = $('#topline');
-  var topBtn = $('#topBtn');
-  function onScroll(){
-    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    var sc = window.scrollY || window.pageYOffset || 0;
-    if(tl) tl.style.width = (docHeight > 0 ? (sc / docHeight) * 100 : 0) + '%';
-    if(topBtn) topBtn.classList.toggle('show', sc > 450);
-  }
-  window.addEventListener('scroll', onScroll, {passive: true});
-  onScroll();
-  if(topBtn){
-    topBtn.addEventListener('click', function(){ window.scrollTo({top: 0, behavior: 'smooth'}); });
-  }
-
-  /* 7. Grapheme-Safe Sinhala Typing Effect */
-  var words = [
+  var wordsSi = [
     'ඕනෑම ප්‍රශ්නයකට ඉක්මනින් පිළිතුරු දෙයි',
     'ඔබේ දෛනික වැඩ කටයුතු පහසු කරයි',
     'වෙනම App නැතුව WhatsApp තුළින්ම වැඩ කරයි',
     'සකසා ගැනීමට ඉතාමත් පහසුයි'
   ];
-  function segmentSinhala(str){
+  var wordsEn = [
+    'answers your questions in seconds',
+    'simplifies your daily tasks effortlessly',
+    'runs directly inside your WhatsApp',
+    'is quick and easy to set up'
+  ];
+  function segmentText(str){
     try{
       if(window.Intl && Intl.Segmenter){
-        var seg = new Intl.Segmenter('si', {granularity: 'grapheme'});
+        var seg = new Intl.Segmenter(currentLang, {granularity: 'grapheme'});
         return Array.from(seg.segment(str), function(x){ return x.segment; });
       }
     }catch(e){}
@@ -1559,34 +2368,33 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   }
   var typedEl = $('#typed');
   if(typedEl){
-    if(rm){
-      typedEl.textContent = words[0];
-    } else {
-      var wIdx = 0, cIdx = 0, deleting = false;
-      (function tick(){
-        var clusters = segmentSinhala(words[wIdx]);
-        typedEl.textContent = clusters.slice(0, cIdx).join('');
-        var delay = deleting ? 30 : 62;
-        if(!deleting && cIdx === clusters.length){
-          deleting = true;
-          delay = 1900;
-        } else if(deleting && cIdx === 0){
-          deleting = false;
-          wIdx = (wIdx + 1) % words.length;
-          delay = 350;
-        } else {
-          cIdx += deleting ? -1 : 1;
-        }
-        setTimeout(tick, delay);
-      })();
-    }
+    var wIdx = 0, cIdx = 0, deleting = false;
+    (function tick(){
+      var list = currentLang === 'en' ? wordsEn : wordsSi;
+      if(rm || reduceFx){
+        typedEl.textContent = list[0];
+        setTimeout(tick, 1000);
+        return;
+      }
+      var clusters = segmentText(list[wIdx % list.length]);
+      typedEl.textContent = clusters.slice(0, cIdx).join('');
+      var delay = deleting ? 30 : 62;
+      if(!deleting && cIdx === clusters.length){
+        deleting = true; delay = 1900;
+      } else if(deleting && cIdx === 0){
+        deleting = false; wIdx = (wIdx + 1) % list.length; delay = 350;
+      } else {
+        cIdx += deleting ? -1 : 1;
+      }
+      setTimeout(tick, delay);
+    })();
   }
 
-  /* 8. Desktop Tilt & Spotlight Cards */
   var tilt = $('#tilt');
   if(tilt && !rm && window.matchMedia && window.matchMedia('(hover:hover)').matches){
     var artWrap = tilt.parentElement;
     artWrap.addEventListener('pointermove', function(e){
+      if(reduceFx) return;
       var r = artWrap.getBoundingClientRect();
       var x = (e.clientX - r.left) / r.width;
       var y = (e.clientY - r.top) / r.height;
@@ -1602,20 +2410,74 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
     });
   });
 
-  /* 9. Features Category Filter (Page 2) */
+  /* =========================================================
+     🔍 13. FEATURES PAGE COMMAND SEARCH + CATEGORY FILTER + 1-CLICK COPY
+  ========================================================== */
+  var activeCat = 'all';
+  var cmdSearchInput = $('#cmdSearchInput');
+  var clearCmdSearch = $('#clearCmdSearch');
+  var cmdSearchCount = $('#cmdSearchCount');
+
+  function filterFeaturesAndCommands(){
+    var q = cmdSearchInput ? cmdSearchInput.value.trim().toLowerCase() : '';
+    if(clearCmdSearch) clearCmdSearch.classList.toggle('show', q.length > 0);
+
+    var visCards = 0;
+    $$('#featureGrid .card').forEach(function(card){
+      var catOk = activeCat === 'all' || card.getAttribute('data-cat') === activeCat;
+      var txtOk = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+      var show = catOk && txtOk;
+      card.classList.toggle('hidden-item', !show);
+      if(show) visCards++;
+    });
+
+    var visCmds = 0;
+    $$('#cmdTable .cmd-row').forEach(function(row){
+      var showRow = !q || row.textContent.toLowerCase().indexOf(q) !== -1;
+      row.classList.toggle('hidden-item', !showRow);
+      if(showRow) visCmds++;
+    });
+
+    if(cmdSearchCount){
+      cmdSearchCount.textContent = currentLang === 'en'
+        ? 'Showing ' + visCards + ' features & ' + visCmds + ' commands'
+        : 'විශේෂාංග ' + visCards + ' සහ විධාන ' + visCmds + ' පෙන්වයි';
+    }
+  }
+
+  if(cmdSearchInput){
+    cmdSearchInput.addEventListener('input', filterFeaturesAndCommands);
+  }
+  if(clearCmdSearch){
+    clearCmdSearch.addEventListener('click', function(){
+      cmdSearchInput.value = '';
+      filterFeaturesAndCommands();
+      cmdSearchInput.focus();
+    });
+  }
+
   $$('.f-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
       $$('.f-btn').forEach(function(b){ b.classList.remove('active'); });
       btn.classList.add('active');
-      var filter = btn.getAttribute('data-filter');
-      $$('#featureGrid .card').forEach(function(card){
-        var match = filter === 'all' || card.getAttribute('data-cat') === filter;
-        card.classList.toggle('hidden-item', !match);
-      });
+      activeCat = btn.getAttribute('data-filter') || 'all';
+      filterFeaturesAndCommands();
     });
   });
 
-  /* 10. Interactive WhatsApp Phone Simulator (Page 3) */
+  document.addEventListener('click', function(e){
+    var copyCmdEl = e.target.closest('[data-copy-cmd]');
+    if(!copyCmdEl) return;
+    var cmd = copyCmdEl.getAttribute('data-copy-cmd');
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(cmd).catch(function(){});
+    }
+    showToast('📋 "' + cmd + '" Command පිටපත් කළා!');
+  });
+
+  /* =========================================================
+     14. INTERACTIVE WHATSAPP SIMULATOR (PAGE 3)
+  ========================================================== */
   var scriptMsgs = [
     ['u', 'ආයුබෝවන්! D GO AI එකෙන් මොනවද කරන්න පුළුවන්?'],
     ['b', 'ආයුබෝවන්! මම D GO AI. ඔබේ ඕනෑම ප්‍රශ්නයකට ඉක්මනින් පිළිතුරු දීමටත්, මාධ්‍ය මෙවලම් හරහා දෛනික වැඩ පහසු කිරීමටත් මම සූදානම්. ✦'],
@@ -1643,7 +2505,6 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   var msgBox = $('#msgs');
   var chatRunId = 0;
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-
   function appendMsg(who, text){
     if(!msgBox) return;
     var el = document.createElement('div');
@@ -1658,26 +2519,25 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
     if(!msgBox) return;
     var myId = ++chatRunId;
     msgBox.innerHTML = '';
-    if(rm){
+    if(rm || reduceFx){
       scriptMsgs.forEach(function(item){ appendMsg(item[0], item[1]); });
       return;
     }
     for(var i = 0; i < scriptMsgs.length; i++){
       if(myId !== chatRunId) return;
-      var who = scriptMsgs[i][0];
-      var txt = scriptMsgs[i][1];
+      var who = scriptMsgs[i][0], txt = scriptMsgs[i][1];
       if(who === 'b'){
         var typing = document.createElement('div');
         typing.className = 'm b';
         typing.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
         msgBox.appendChild(typing);
         msgBox.scrollTop = msgBox.scrollHeight;
-        await sleep(850);
+        await sleep(800);
         if(myId !== chatRunId) return;
         typing.remove();
       }
       appendMsg(who, txt);
-      await sleep(1100);
+      await sleep(1050);
     }
   }
 
@@ -1687,14 +2547,13 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
     var userTxt = customText || (cmdResponses[key] && cmdResponses[key].q) || '.ai';
     var botTxt = (cmdResponses[key] && cmdResponses[key].a) ||
       '✦ D GO AI: ඔබේ "' + userTxt + '" පණිවිඩය ලැබුණා! සැබෑ WhatsApp ගිණුම සක්‍රීය කළ පසු ඔබේ ඕනෑම ප්‍රශ්නයකට AI සහායකයා සම්පූර්ණ පිළිතුරු ලබා දෙයි.';
-
     appendMsg('u', userTxt);
     var typing = document.createElement('div');
     typing.className = 'm b';
     typing.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
     msgBox.appendChild(typing);
     msgBox.scrollTop = msgBox.scrollHeight;
-    await sleep(750);
+    await sleep(700);
     if(myId !== chatRunId) return;
     typing.remove();
     appendMsg('b', botTxt);
@@ -1707,8 +2566,7 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
     btn.addEventListener('click', function(){ triggerCommand(btn.getAttribute('data-cmd')); });
   });
 
-  var simForm = $('#simForm');
-  var simInput = $('#simInput');
+  var simForm = $('#simForm'), simInput = $('#simInput');
   if(simForm && simInput){
     simForm.addEventListener('submit', function(e){
       e.preventDefault();
@@ -1722,18 +2580,14 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
       else triggerCommand(null, val);
     });
   }
-
   var replayBtn = $('#replayChat');
   if(replayBtn) replayBtn.addEventListener('click', runAutoChat);
   runAutoChat();
 
-  /* 11. Smart Pricing Calculator (Page 4) */
-  var range = $('#months');
-  var mv = $('#mv');
-  var subMonthly = $('#subMonthly');
-  var totalEl = $('#total');
-  var dailyCost = $('#dailyCost');
-  var waPlanBtn = $('#waPlanBtn');
+  /* =========================================================
+     🖨️ 15. PRICING CALCULATOR & PRINT (CTRL+P)
+  ========================================================== */
+  var range = $('#months'), mv = $('#mv'), subMonthly = $('#subMonthly'), totalEl = $('#total'), dailyCost = $('#dailyCost'), waPlanBtn = $('#waPlanBtn');
   var presets = $$('.preset');
 
   function updateCalc(){
@@ -1741,11 +2595,16 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
     var m = parseInt(range.value, 10) || 1;
     var monthlyTotal = 500 * m;
     var sum = 2000 + monthlyTotal;
-    var formatted = 'රු. ' + sum.toLocaleString('en-US');
-    if(mv) mv.textContent = 'මාස ' + m;
+    var prefix = currentLang === 'en' ? 'LKR ' : 'රු. ';
+    var formatted = prefix + sum.toLocaleString('en-US');
+
+    if(mv) mv.textContent = currentLang === 'en' ? (m + ' Month' + (m > 1 ? 's' : '')) : ('මාස ' + m);
     if(subMonthly) subMonthly.textContent = monthlyTotal.toLocaleString('en-US');
     if(totalEl) totalEl.textContent = formatted;
-    if(dailyCost) dailyCost.textContent = 'මාසික ගාස්තුව දිනකට රු. 17ක් පමණි!';
+    if(dailyCost) dailyCost.textContent = currentLang === 'en'
+      ? 'Monthly plan costs only ~LKR 17/day!'
+      : 'මාසික ගාස්තුව දිනකට රු. 17ක් පමණි!';
+
     presets.forEach(function(btn){
       btn.classList.toggle('active', parseInt(btn.dataset.m, 10) === m);
     });
@@ -1757,96 +2616,234 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
   if(range){
     range.addEventListener('input', updateCalc);
     presets.forEach(function(btn){
-      btn.addEventListener('click', function(){
-        range.value = btn.dataset.m;
-        updateCalc();
-      });
+      btn.addEventListener('click', function(){ range.value = btn.dataset.m; updateCalc(); });
     });
     updateCalc();
   }
+  var printPriceBtn = $('#printPriceBtn');
+  if(printPriceBtn) printPriceBtn.addEventListener('click', function(){ window.print(); });
 
-  /* 12. Live FAQ Search Filter (Page 5) */
+  /* =========================================================
+     16. FAQ SEARCH FILTER (PAGE 5)
+  ========================================================== */
   var faqSearch = $('#faqSearch');
   if(faqSearch){
     faqSearch.addEventListener('input', function(){
       var q = faqSearch.value.trim().toLowerCase();
       $$('#faqList details').forEach(function(item){
-        var text = item.textContent.toLowerCase();
-        item.style.display = (!q || text.indexOf(q) !== -1) ? '' : 'none';
+        item.style.display = (!q || item.textContent.toLowerCase().indexOf(q) !== -1) ? '' : 'none';
       });
     });
   }
 
-  /* 13. Contact Page Copy Number & WhatsApp Inquiry Builder (Page 6) */
+  /* =========================================================
+     ✅ 17. CONTACT FORM VALIDATION + 📤 WEB SHARE + COPY NUMBER
+  ========================================================== */
   var copyBtn = $('#copyNumber');
-  var toast = $('#toast');
-  function showToast(msg){
-    if(!toast) return;
-    if(msg) toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(function(){ toast.classList.remove('show'); }, 2100);
-  }
   if(copyBtn){
     copyBtn.addEventListener('click', function(){
       var num = '+94765495574';
       if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(num).then(function(){ showToast('දුරකථන අංකය පිටපත් කළා!'); }).catch(fallbackCopy);
-      } else {
-        fallbackCopy();
-      }
+        navigator.clipboard.writeText(num).then(function(){
+          showToast(currentLang === 'en' ? 'Phone number copied!' : 'දුරකථන අංකය පිටපත් කළා!');
+        }).catch(fallbackCopy);
+      } else { fallbackCopy(); }
       function fallbackCopy(){
         var ta = document.createElement('textarea');
-        ta.value = num;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
+        ta.value = num; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
         try{ document.execCommand('copy'); }catch(e){}
         document.body.removeChild(ta);
-        showToast('දුරකථන අංකය පිටපත් කළා!');
+        showToast(currentLang === 'en' ? 'Phone number copied!' : 'දුරකථන අංකය පිටපත් කළා!');
+      }
+    });
+  }
+
+  var shareBtn = $('#shareBtn');
+  if(shareBtn){
+    shareBtn.addEventListener('click', function(){
+      var shareData = {
+        title: 'D GO AI | Smart WhatsApp AI Assistant',
+        text: 'ඔබේ WhatsApp ගිණුම ස්මාර්ට් AI සහායකයෙක් බවට පත් කරගන්න — D GO AI!',
+        url: location.href
+      };
+      if(navigator.share){
+        navigator.share(shareData).catch(function(){});
+      } else {
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(location.href).catch(function(){});
+        }
+        showToast(currentLang === 'en' ? '📤 Website link copied to share!' : '📤 Share කිරීමට වෙබ් අඩවියේ සබැඳිය පිටපත් කළා!');
       }
     });
   }
 
   var inqForm = $('#waInquiryForm');
+  var inqName = $('#inqName'), inqNote = $('#inqNote');
+  var fldName = $('#fldName'), fldNote = $('#fldNote');
+
+  if(inqName) inqName.addEventListener('input', function(){ fldName.classList.remove('invalid'); });
+  if(inqNote) inqNote.addEventListener('input', function(){ fldNote.classList.remove('invalid'); });
+
   if(inqForm){
     inqForm.addEventListener('submit', function(e){
       e.preventDefault();
-      var name = ($('#inqName').value || '').trim();
+      var nameVal = (inqName.value || '').trim();
+      var noteVal = (inqNote.value || '').trim();
+      var valid = true;
+
+      if(nameVal.length < 2){
+        fldName.classList.add('invalid');
+        valid = false;
+      } else {
+        fldName.classList.remove('invalid');
+      }
+
+      if(noteVal.length < 3){
+        fldNote.classList.add('invalid');
+        valid = false;
+      } else {
+        fldNote.classList.remove('invalid');
+      }
+
+      if(!valid){
+        showToast(currentLang === 'en' ? '⚠️ Please fill in the required fields!' : '⚠️ කරුණාකර අවශ්‍ය තොරතුරු නිවැරදිව පුරවන්න!', true);
+        if(nameVal.length < 2) inqName.focus();
+        else inqNote.focus();
+        return;
+      }
+
       var type = $('#inqType').value;
-      var note = ($('#inqNote').value || '').trim();
-      var msg = 'ආයුබෝවන් D GO AI!\n' +
-        (name ? '• නම: ' + name + '\n' : '') +
-        '• අවශ්‍යතාව: ' + type +
-        (note ? '\n• විස්තර: ' + note : '');
+      var msg = 'ආයුබෝවන් D GO AI!\n• නම: ' + nameVal + '\n• අවශ්‍යතාව: ' + type + '\n• විස්තර: ' + noteVal;
       window.open('https://wa.me/94765495574?text=' + encodeURIComponent(msg), '_blank', 'noopener');
     });
   }
 
-  /* 14. Smart TV Remote / Keyboard D-Pad Spatial Navigation */
-  document.addEventListener('keydown', function(e){
-    if(!/^Arrow/.test(e.key)) return;
-    if(e.target && e.target.matches('input,select,textarea')){
-      if(e.target.type === 'range' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
-      if(e.target.type !== 'range') return;
-    }
+  /* =========================================================
+     ⌨️ 18. GLOBAL SEARCH MODAL (CTRL+K / ⌘+K)
+  ========================================================== */
+  var searchModal = $('#searchModal');
+  var searchBtn = $('#searchBtn');
+  var closeSearchModal = $('#closeSearchModal');
+  var globalSearchInput = $('#globalSearchInput');
+  var globalSearchResults = $('#globalSearchResults');
+  var selectedSearchIdx = 0;
 
-    var focusables = $$('a[href],button,summary,input,select').filter(function(el){
-      return el.offsetParent !== null &&
-             !el.closest('.links:not(.open)') &&
-             getComputedStyle(el).visibility !== 'hidden';
+  var searchIndex = [
+    {title:'මුල් පිටුව (Home)', desc:'D GO AI ප්‍රධාන පිටුව සහ විස්තර', tag:'Page', page:'home'},
+    {title:'විශේෂාංග (Features)', desc:'AI සහාය, මාධ්‍ය මෙවලම් සහ සියලු පහසුකම්', tag:'Page', page:'features'},
+    {title:'සජීවී Demo (Live Simulator)', desc:'WhatsApp චැට් Simulator එක සජීවීව ටෙස්ට් කරන්න', tag:'Page', page:'demo'},
+    {title:'මිල ගණන් & Calculator (Pricing)', desc:'Setup රු. 2,000 සහ මාසිකව රු. 500 ගණන් බලන්න', tag:'Page', page:'pricing'},
+    {title:'තොරතුරු & FAQ', desc:'නිතර අසන ප්‍රශ්න සහ පැහැදිලි කිරීම්', tag:'Page', page:'faq'},
+    {title:'සම්බන්ධ වන්න (Contact)', desc:'WhatsApp +94 76 549 5574 සහ පණිවිඩ සකසනය', tag:'Page', page:'contact'},
+    {title:'.ai Command', desc:'ඕනෑම ප්‍රශ්නයකට AI පිළිතුරු ලබාගන්න', tag:'Command', page:'demo', cmd:'ai'},
+    {title:'.menu Command', desc:'Bot එකේ සම්පූර්ණ විධාන ලැයිස්තුව බලන්න', tag:'Command', page:'demo', cmd:'menu'},
+    {title:'.media Command', desc:'ඕඩියෝ සහ වීඩියෝ මාධ්‍ය මෙවලම්', tag:'Command', page:'demo', cmd:'media'},
+    {title:'.help Command', desc:'උපදෙස් සහ සහාය ලබාගන්න', tag:'Command', page:'demo', cmd:'help'}
+  ];
+
+  function renderGlobalSearch(query){
+    if(!globalSearchResults) return;
+    var q = (query || '').trim().toLowerCase();
+    var matches = searchIndex.filter(function(item){
+      return !q || item.title.toLowerCase().indexOf(q) !== -1 || item.desc.toLowerCase().indexOf(q) !== -1;
     });
-    var cur = document.activeElement;
-    var idx = focusables.indexOf(cur);
-    if(idx < 0){
-      if(focusables[0]) focusables[0].focus();
-      e.preventDefault();
+    selectedSearchIdx = 0;
+    if(!matches.length){
+      globalSearchResults.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--muted);font-size:.86rem">ගැළපෙන ප්‍රතිඵල හමු නොවීය.</div>';
       return;
     }
-    var r = cur.getBoundingClientRect();
-    var best = null;
-    var bestDist = Infinity;
+    globalSearchResults.innerHTML = matches.map(function(m, i){
+      return '<div class="sr-item' + (i === 0 ? ' selected' : '') + '" data-s-page="' + m.page + '"' + (m.cmd ? ' data-s-cmd="' + m.cmd + '"' : '') + '>' +
+        '<div><b>' + m.title + '</b><small>' + m.desc + '</small></div>' +
+        '<span class="sr-tag">' + m.tag + '</span>' +
+      '</div>';
+    }).join('');
+  }
 
+  function openSearch(){
+    if(!searchModal) return;
+    searchModal.classList.add('open');
+    document.body.classList.add('modal-open');
+    if(globalSearchInput){
+      globalSearchInput.value = '';
+      renderGlobalSearch('');
+      setTimeout(function(){ globalSearchInput.focus(); }, 40);
+    }
+  }
+  function closeSearch(){
+    if(!searchModal) return;
+    searchModal.classList.remove('open');
+    document.body.classList.remove('modal-open');
+  }
+
+  if(searchBtn) searchBtn.addEventListener('click', openSearch);
+  if(closeSearchModal) closeSearchModal.addEventListener('click', closeSearch);
+  if(searchModal) searchModal.addEventListener('click', function(e){ if(e.target === searchModal) closeSearch(); });
+  if(globalSearchInput){
+    globalSearchInput.addEventListener('input', function(){ renderGlobalSearch(globalSearchInput.value); });
+    globalSearchInput.addEventListener('keydown', function(e){
+      var items = $$('#globalSearchResults .sr-item');
+      if(!items.length) return;
+      if(e.key === 'ArrowDown'){
+        e.preventDefault();
+        selectedSearchIdx = (selectedSearchIdx + 1) % items.length;
+      } else if(e.key === 'ArrowUp'){
+        e.preventDefault();
+        selectedSearchIdx = (selectedSearchIdx - 1 + items.length) % items.length;
+      } else if(e.key === 'Enter'){
+        e.preventDefault();
+        items[selectedSearchIdx].click();
+        return;
+      }
+      items.forEach(function(el, idx){ el.classList.toggle('selected', idx === selectedSearchIdx); });
+    });
+  }
+  if(globalSearchResults){
+    globalSearchResults.addEventListener('click', function(e){
+      var row = e.target.closest('.sr-item');
+      if(!row) return;
+      var p = row.getAttribute('data-s-page');
+      var c = row.getAttribute('data-s-cmd');
+      closeSearch();
+      navigateTo(p, true);
+      if(c && typeof window.__triggerDemoCmd === 'function'){
+        setTimeout(function(){ window.__triggerDemoCmd(c); }, 320);
+      }
+    });
+  }
+
+  /* =========================================================
+     19. KEYBOARD SHORTCUTS (CTRL+K, ESC, 1-6 PAGE KEYS, TV D-PAD)
+  ========================================================== */
+  document.addEventListener('keydown', function(e){
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+      e.preventDefault();
+      if(searchModal && searchModal.classList.contains('open')) closeSearch();
+      else openSearch();
+      return;
+    }
+    if(e.key === 'Escape'){
+      if(searchModal && searchModal.classList.contains('open')) closeSearch();
+      if(pwaModal && pwaModal.classList.contains('open')){ pwaModal.classList.remove('open'); document.body.classList.remove('modal-open'); }
+      if(nav && nav.classList.contains('open')) closeMenu();
+      return;
+    }
+    if(e.target && e.target.matches('input,select,textarea')) return;
+
+    /* Number keys 1-6 switch pages quickly */
+    if(!e.ctrlKey && !e.metaKey && !e.altKey && /^[1-6]$/.test(e.key)){
+      navigateTo(validPages[parseInt(e.key, 10) - 1], true);
+      return;
+    }
+
+    if(!/^Arrow/.test(e.key)) return;
+    var focusables = $$('a[href],button,summary,input,select').filter(function(el){
+      return el.offsetParent !== null && !el.closest('.links:not(.open)') && getComputedStyle(el).visibility !== 'hidden';
+    });
+    var cur = document.activeElement, idx = focusables.indexOf(cur);
+    if(idx < 0){ if(focusables[0]) focusables[0].focus(); e.preventDefault(); return; }
+    var r = cur.getBoundingClientRect(), best = null, bestDist = Infinity;
     focusables.forEach(function(el){
       if(el === cur) return;
       var q = el.getBoundingClientRect();
@@ -1857,86 +2854,75 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
       else if(e.key === 'ArrowLeft') valid = dx < -6 && Math.abs(dy) < Math.max(r.height, q.height);
       else if(e.key === 'ArrowDown') valid = dy > 6;
       else if(e.key === 'ArrowUp') valid = dy < -6;
-
       if(!valid) return;
-      var weight = (e.key === 'ArrowUp' || e.key === 'ArrowDown') ? 1 : 2.8;
-      var dist = Math.hypot(dx, dy * weight);
-      if(dist < bestDist){
-        bestDist = dist;
-        best = el;
-      }
+      var dist = Math.hypot(dx, dy * ((e.key === 'ArrowUp' || e.key === 'ArrowDown') ? 1 : 2.8));
+      if(dist < bestDist){ bestDist = dist; best = el; }
     });
-
-    if(best){
-      best.focus();
-      best.scrollIntoView({block: 'center', behavior: 'smooth'});
-      e.preventDefault();
-    }
+    if(best){ best.focus(); best.scrollIntoView({block: 'center', behavior: 'smooth'}); e.preventDefault(); }
     document.body.classList.add('tv');
   });
 
-  /* 15. Neural Network Canvas with Data Pulses */
+  /* Online / Offline Live Status */
+  window.addEventListener('online', function(){
+    var ns = $('#netStatus');
+    if(ns) ns.textContent = '● සබැඳිව (Online)';
+  });
+  window.addEventListener('offline', function(){
+    var ns = $('#netStatus');
+    if(ns) ns.textContent = '○ අන්තර්ජාලය විසන්ධි වී ඇත (Offline)';
+    showToast('⚠️ අන්තර්ජාල සම්බන්ධතාවය විසන්ධි වී ඇත', true);
+  });
+
+  /* =========================================================
+     20. NEURAL NETWORK CANVAS BACKGROUND
+  ========================================================== */
   try{
-    var cv = $('#bg');
-    var gl = $('#glow');
+    var cv = $('#bg'), gl = $('#glow');
     if(cv && cv.getContext){
       var cx = cv.getContext('2d');
       var W = 0, H = 0, P = [], mx = -999, my = -999, vis = true, tickT = 0;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       function resizeCanvas(){
-        W = window.innerWidth;
-        H = window.innerHeight;
-        cv.width = W * dpr;
-        cv.height = H * dpr;
+        W = window.innerWidth; H = window.innerHeight;
+        cv.width = W * dpr; cv.height = H * dpr;
         cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var count = Math.min(Math.floor((W * H) / 18500), 90);
+        var count = Math.min(Math.floor((W * H) / 19000), 85);
         P = [];
         for(var i = 0; i < count; i++){
           P.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            vx: (Math.random() - 0.5) * 0.34,
-            vy: (Math.random() - 0.5) * 0.34,
-            r: Math.random() * 1.6 + 0.6,
-            g: Math.random() < 0.2
+            x: Math.random() * W, y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 0.34, vy: (Math.random() - 0.5) * 0.34,
+            r: Math.random() * 1.6 + 0.6, g: Math.random() < 0.2
           });
         }
       }
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
       window.addEventListener('pointermove', function(e){
-        mx = e.clientX;
-        my = e.clientY;
-        if(gl){
-          gl.style.left = mx + 'px';
-          gl.style.top = my + 'px';
-        }
+        mx = e.clientX; my = e.clientY;
+        if(gl && !reduceFx){ gl.style.left = mx + 'px'; gl.style.top = my + 'px'; }
       }, {passive: true});
 
       document.addEventListener('visibilitychange', function(){
         vis = !document.hidden;
-        if(vis && !rm) drawCanvas();
+        if(vis && !rm && !reduceFx) drawCanvas();
       });
 
       function drawCanvas(){
         if(!vis) return;
+        if(rm || reduceFx){ requestAnimationFrame(drawCanvas); return; }
         tickT += 0.015;
         cx.clearRect(0, 0, W, H);
         var linkDist = Math.max(120, W / 13.5);
         for(var i = 0; i < P.length; i++){
           var p = P[i];
-          p.x += p.vx;
-          p.y += p.vy;
+          p.x += p.vx; p.y += p.vy;
           if(p.x < 0 || p.x > W) p.vx *= -1;
           if(p.y < 0 || p.y > H) p.vy *= -1;
           var dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy);
-          if(d < 130 && d > 0){
-            p.x += (dx / d) * 0.65;
-            p.y += (dy / d) * 0.65;
-          }
-          cx.beginPath();
-          cx.arc(p.x, p.y, p.r, 0, 6.283);
+          if(d < 130 && d > 0){ p.x += (dx / d) * 0.65; p.y += (dy / d) * 0.65; }
+          cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283);
           cx.fillStyle = p.g ? '#ebd082d9' : '#48f0b0b3';
           cx.fill();
         }
@@ -1947,24 +2933,19 @@ footer{padding:1.8rem 0 5.5rem;border-top:1px solid var(--line);color:var(--mute
               var alpha = 0.17 * (1 - dist / linkDist);
               cx.strokeStyle = 'rgba(72,240,176,' + alpha + ')';
               cx.lineWidth = 0.75;
-              cx.beginPath();
-              cx.moveTo(P[a].x, P[a].y);
-              cx.lineTo(P[b].x, P[b].y);
-              cx.stroke();
-
+              cx.beginPath(); cx.moveTo(P[a].x, P[a].y); cx.lineTo(P[b].x, P[b].y); cx.stroke();
               if((a + b) % 7 === 0 && dist < linkDist * 0.78){
                 var prog = (tickT + a * 0.3) % 1;
                 var px = P[a].x + (P[b].x - P[a].x) * prog;
                 var py = P[a].y + (P[b].y - P[a].y) * prog;
-                cx.beginPath();
-                cx.arc(px, py, 1.5, 0, 6.283);
+                cx.beginPath(); cx.arc(px, py, 1.5, 0, 6.283);
                 cx.fillStyle = 'rgba(235,208,130,' + (alpha * 3.5) + ')';
                 cx.fill();
               }
             }
           }
         }
-        if(!rm) requestAnimationFrame(drawCanvas);
+        requestAnimationFrame(drawCanvas);
       }
       drawCanvas();
     }
